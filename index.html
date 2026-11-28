@@ -380,7 +380,15 @@ const EN={
   'Tocca un lavoratore per costruire, un edificio per produrre unità. Con le unità selezionate tocca un nemico per attaccare o il terreno per avanzare.':'Tap a worker to build, a building to produce units. With units selected, tap an enemy to attack or the ground to advance.',
   'Seleziona un lavoratore per costruire, un edificio per produrre. Con le unità selezionate clic su un nemico per attaccare, sul terreno per avanzare.':'Select a worker to build, a building to produce. With units selected, click an enemy to attack or the ground to advance.',
   'nemico':'enemy','vita':'HP','In costruzione · {0}%':'Under construction · {0}%','Annulla e recupera le risorse':'Cancel and refund the resources',
-  ' Danno {0}/s, gittata {1}.':' Damage {0}/s, range {1}.','Giacimento: {0}':'Resource node: {0}',
+  ' Danno {0}/s, gittata {1}.':' Damage {0}/s, range {1}.',' Rinforzata dal livello 3 della base.':' Reinforced by base level 3.',' Al livello 3 della base: +20% vita e danno, +0,5 gittata.':' At base level 3: +20% health and damage, +0.5 range.',
+  ' Livello 3: il fuoco resta a terra 3 secondi e brucia chi ci passa (4 danno/s).':' Level 3: the fire stays on the ground for 3 seconds and burns anyone who walks through it (4 damage/s).',
+  ' Livello 3: le frecce rallentano del 20% per 1,5 secondi.':' Level 3: arrows slow by 20% for 1.5 seconds.',
+  ' Livello 3: invisibile quando resta ferma per 1,5 secondi.':' Level 3: invisible after standing still for 1.5 seconds.',
+  ' Livello 3: esplosione più forte (70 danno) e più larga.':' Level 3: stronger (70 damage) and wider explosion.',
+  ' Livello 3: cura 4 vita al secondo.':' Level 3: heals 4 health per second.',
+  ' Livello 3: lo scudo toglie il 30% del danno dei colpi da lontano.':' Level 3: the shield blocks 30% of the damage from ranged attacks.',
+  ' Livello 3: +15% vita.':' Level 3: +15% health.',
+  ' Livello 3: bombe con area più larga.':' Level 3: bombs with a wider area.','Giacimento: {0}':'Resource node: {0}',
   'Bocca di magma':'Magma vent','Albero di linfa':'Sap tree','Vena d’oro':'Gold vein','Campo di riso':'Rice field','Giacimento di Lega antica':'Ancient Alloy deposit','Campo di alghe':'Kelp field','Mucchio di Trinkets':'Trinkets pile','Sgancia la Mooring Mast per spostarla: mentre si sposta non addestra, non riceve Trinkets e non sale di livello':'Unanchor the Mooring Mast to move it: while moving it does not train, receive Trinkets or level up','Ancora la Mooring Mast qui (3 secondi): torna a essere la base':'Anchor the Mooring Mast here (3 seconds): it becomes the base again','La Mooring Mast non può ancorarsi qui':'The Mooring Mast cannot anchor here','SGANC':'FREE','Sgancia':'Unanchor','Sgancia il Warden per spostarlo: mentre cammina non spara':'Unanchor the Warden to move it: it does not shoot while walking','ANCORA':'ANCHOR','Ancora':'Anchor','Ancora il Warden qui (3 secondi): torna a sparare':'Anchor the Warden here (3 seconds): it starts shooting again','Il Warden non può ancorarsi qui':'The Warden cannot anchor here','Relitto':'Wreck','Cumulo di rottami':'Scrap heap','{0} rimasti':'{0} left',' · trasporta {0}':' · carrying {0}',
   'Danno/s':'Damage/s','Gittata':'Range','Corazza':'Armor','Velocità':'Speed',' e ':' and ',
   'Esercito A':'Army A','Esercito B':'Army B','Gioca':'Play','Comandi tu un esercito contro l’IA':'You command an army against the AI','Osserva':'Watch','IA contro IA, per verificare il bilanciamento':'AI vs AI, to check the balance',
@@ -466,7 +474,7 @@ const EN_DATA={
     balestriere:{name:'Steam Crossbowman',info:'Steam-powered bolts that ignore half of the armor.'},
     accolito:{name:'Acolyte',info:'Prays in front of the Dark Sanctuary: each acolyte gives 0.7 prayers per second (up to 3 per Sanctuary). Does not fight.'},
     labride:{name:'Wrasse',info:'Cleaner fish in a diving suit: gathers kelp and builds. Kelp grows back.'},
-    tricheco:{name:'Walrus',info:'Front-line infantry with halberd and shield: the halberd ignores 30% of armour.'},
+    tricheco:{name:'Walrus',info:'Front-line infantry with halberd and shield: the halberd ignores 30% of armor.'},
     polipo:{name:'Octopus',info:'Throws rocket javelins from a distance: they ignore 30% of armor.'},
     squalo:{name:'Tiger Shark',info:'Fast and fierce, but lightly protected.'},
     granchio:{name:'Armored Crab',info:'Heavy armor and trident: hard to bring down.'},
@@ -483,7 +491,7 @@ const EN_DATA={
     mastmob2:{name:'Mooring Mast in flight',info:'The unanchored base moves slowly: it does not train, receive Trinkets or level up until it anchors again (3 seconds).'},
     mastmob3:{name:'Mooring Mast in flight',info:'The unanchored base moves slowly: it does not train, receive Trinkets or level up until it anchors again (3 seconds).'},
     kraken:{name:'Kraken',info:'The terror of the deep: its tentacles hit everything around the target.'},
-    morvane:{name:'Admiral Morvane',info:'Hero. Admiral of the Submariner, an orca with a four-pronged trident. Nearby Crabs and Whales deal 10% more damage; Tiger Sharks, her rivals, deal 10% more damage near her but have less armour. Only one; if she dies she is reborn at the Coral Citadel for half the price.'},
+    morvane:{name:'Admiral Morvane',info:'Hero. Admiral of the Submariner, an orca with a four-pronged trident. Nearby Crabs and Whales deal 10% more damage; Tiger Sharks, her rivals, deal 10% more damage near her but have less armor. Only one; if she dies she is reborn at the Coral Citadel for half the price.'},
     clockwork:{name:'The Clockwork',info:'Hero. The first of the Cogborn to awaken, once a dwarven Magminator. Nearby Cogborn have 3% more health. Only one; if he dies he is reborn at the Haven for half the price.'},
     oda:{name:'Daimyo Oda',info:'Hero. Warlord of the Tetsuryū, on horseback with a naginata. Nearby Samurai and Ronin deal 6% more damage. Only one; if he dies he is reborn at the Kōkyo for half the price.'},
     ruttam:{name:'Ruttam',info:'Hero. Chief gatherer of the Scrappers, fights with the army. Every enemy that dies near him gives 8 scrap. Only one; if he dies he is reborn at the Mother Dump for half the price.'},
@@ -4193,6 +4201,7 @@ function spawnUnit(key,team,x,z){const T=TYPES[key],tm=teams[team];
   const hp=T.hp*tm.mods.hp;
   const u={id:uid++,key,T,team,pos:new THREE.Vector3(x,0,z),sp,mat,tex,texB,ftF,ftB,back:false,sh,ring,bg,fg,hp,maxhp:hp,order:null,target:null,cd:GR()*.4,anim:GR()*2,face:team===0?1:-1,
     atkFlash:0,hitFlash:0,engagedAt:-99,lastCombat:-99,revealUntil:-99,slowUntil:-99,slowF:0,curseUntil:-99,curseF:0,shredUntil:-99,shredA:0,acqT:GR()*.3,dead:false,deathT:0,carry:null,gatherT:0,path:null,repath:0,pgx:0,pgz:0,ur:uRad(T)};
+  if(upOn(key)&&lv3Team(team)){u.T=upT(key);const k=LV3UP[key].hpK;if(k){u.maxhp*=k;u.hp*=k;}} /* potenziamenti del livello 3 */
   units.push(u);tm.stats.made++;return u;}
 function removeUnit(u){[u.sp,u.sh,u.ring,u.bg,u.fg].forEach(o=>{scene.remove(o);if(o.material&&o.material!==shadowMat)o.material.dispose();});if(u.cs){scene.remove(u.cs);u.cs.material.dispose();}u.tex.dispose();}
 function spawnBuilding(key,team,x,z,built){const T=BT[key];const m=extBuilding(key,team)||BUILD[T.race][T.model](team);const G=m.G;const CR=T.cr||T.r;
@@ -4204,6 +4213,7 @@ function spawnBuilding(key,team,x,z,built){const T=BT[key];const m=extBuilding(k
   const b={isB:true,id:uid++,key,T,team,pos:new THREE.Vector3(x,0,z),r:T.r,cr:CR,hp:built?T.hp:T.hp*.1,maxhp:T.hp,built,prog:built?1:0,G,m,ring,bg,fg,top,queue:[],rally:null,cd:0,dead:false,revealUntil:-99,hitFlash:0,
     smoke:m.smoke.map(s=>Object.assign({},s,{pos:s.pos.clone().add(new THREE.Vector3(x,0,z))}))};
   if(!built)G.scale.set(1,.12,1);
+  if(defHpK(b)>1){b.lv3hp=1;b.maxhp*=LV3DEF.hp;b.hp*=LV3DEF.hp;} /* torri del livello 3 */
   blds.push(b);rebuildGrid();if(built)refreshSmoke();return b;}
 function refreshSmoke(){setSmoke(scene,envSmoke.concat(...blds.filter(b=>b.built&&!b.dead).map(b=>b.smoke)));}
 let nodeDecor=null,plazas=[];
@@ -4225,9 +4235,9 @@ function hgSees(team,e){if(!e.hi||(!e.isB&&(e.T.big||e.T.fly)))return true;const
   const L=HG.low[team];if(L){const r=HG.RT+(e.isB?e.r:0),r2=r*r;for(const p of L)if((p.x-e.pos.x)**2+(p.z-e.pos.z)**2<r2)return true;}return false;}
 /* solo per lo schermo (versione 59.2): finche' non c'e' la nebbia di guerra si vede tutto, anche in altura, tranne chi si nasconde davvero
    (Spia, Torre occulta...) finche' non e' scoperto. Per colpire invece vale visibleTo (in altura serve avere vista lassu'). */
-function shownTo(team,e){if(team<0||e.team===team)return true;if(!e.T.stealth)return true;return visibleTo(team,e);}
-function visibleTo(team,e){if(team<0||e.team===team||e.isX)return true;if(!hgSees(team,e))return false;const st=e.isB?e.T.stealth:e.T.stealth;if(!st)return true;if(now<e.revealUntil)return true;
-  if(!e.isB)for(const b of blds){if(b.team===team&&!b.dead&&b.built&&b.T.def&&Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)<b.T.def.rng+b.r)return true;}
+function shownTo(team,e){if(team<0||e.team===team)return true;if(!e.T.stealth&&!stillHidden(e))return true;return visibleTo(team,e);}
+function visibleTo(team,e){if(team<0||e.team===team||e.isX)return true;if(!hgSees(team,e))return false;const st=e.isB?e.T.stealth:(e.T.stealth||stillHidden(e));if(!st)return true;if(now<e.revealUntil)return true;
+  if(!e.isB)for(const b of blds){if(b.team===team&&!b.dead&&b.built&&b.T.def&&Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)<defOf(b).rng+b.r)return true;}
   const sense=teams[team]&&teams[team].race==='thalren'?1.6:1;for(const v of units){if(v.team===team&&!v.dead&&Math.hypot(v.pos.x-e.pos.x,v.pos.z-e.pos.z)<(e.isB?3.5+e.r:2.8)*sense)return true;}return false;}
 
 /* ---------- combattimento ---------- */
@@ -4237,7 +4247,7 @@ function isShooter(T){return T.rng>=4&&!T.worker&&!T.pray;}
 /* GIROCOTTERO (21 nov, GIROCOTTERO.md, regola 2-3 e 5): un'unita' VOLANTE (T.fly) la colpiscono solo le torri con gittata almeno 4 (tutte tranne il Rovo spinato)
    e le unita' che tirano da lontano (tiratori, gittata almeno 4) tranne l'artiglieria a parabola (Mortaio e Carro-carcassa: hanno la gittata minima). Mai i mostri.
    Vale per ogni danno (colpo, area, rosa, fendente, catena, esplosioni): il controllo e' in damage(). Senza volanti in campo non cambia niente. */
-function canAir(e){if(e.isB)return !!(e.T.def&&e.T.def.rng>=4);if(e.mon)return false;return isShooter(e.T)&&!e.T.minRng;}
+function canAir(e){if(e.isB)return !!(e.T.def&&defOf(e).rng>=4);if(e.mon)return false;return isShooter(e.T)&&!e.T.minRng;}
 function airSafe(src,v){return !!(v.T&&(v.T.fly||v.air)&&!v.isB)&&!canAir(src);}
 /* PIPISTRELLO DI ILLUMINA (25 nov): vola solo a tratti (u.air), quindi chi lo combatte corpo a corpo non perde bersaglio e ordine quando si alza:
    lo aspetta e lo colpisce quando si posa. Bersaglio e ordine si annullano solo per i volanti sempre in aria (T.fly). */
@@ -4257,16 +4267,53 @@ function acquire(u,R){let best=null,bd=R;const melee=u.T.rng<=1.7;
   for(const b of blds){if(b.dead||b.team===u.team||!b.T.def)continue;const d=d2(u,b)-b.r;if(d<bd&&visibleTo(u.team,b)){bd=d;best=b;}}
   if(!best&&u.order&&u.order.kind==='amove')best=acquireBld(u,Math.min(R,6));return best;}
 function acquireBld(u,R){let best=null,bd=R;for(const b of blds){if(b.dead||b.team===u.team)continue;const d=d2(u,b)-b.r;if(d<bd&&visibleTo(u.team,b)){bd=d;best=b;}}return best;}
-function damage(src,tgt,base){if(tgt.dead||tgt.away||src.team===tgt.team||airSafe(src,tgt))return;const A=src.isB?src.T.def:src.T;const tm=teams[src.team];
+/* TORRI DEL LIVELLO 3 (28 nov, scelta dell'utente: punto 3, soluzione a): con la base al livello 3 le difese hanno +20% vita, +20% danno e +0,5 di gittata,
+   da sole (anche quelle gia' costruite), senza ricerca. Ogni torre tiene le sue doti (rallentare, invisibilita'...). */
+const LV3DEF={hp:1.2,dmg:1.2,rng:.5};
+function lv3Team(team){const tm=teams[team];return !!(tm&&tm.level>=3);}
+function defOf(b){const D=b.T.def;if(!D||!lv3Team(b.team))return D;return b.T._def3||(b.T._def3=Object.assign({},D,{dps:D.dps*LV3DEF.dmg,rng:D.rng+LV3DEF.rng}));}
+function defHpK(b){return b.T.def&&lv3Team(b.team)?LV3DEF.hp:1;}
+function lv3Towers(team){for(const b of blds){if(b.dead||b.team!==team||!b.T.def||b.lv3hp)continue;b.lv3hp=1;b.maxhp*=LV3DEF.hp;b.hp*=LV3DEF.hp;}}
+/* POTENZIAMENTI DEL LIVELLO 3 (28 nov, scelta dell'utente: punto 1, "da soli" come le torri, le 8 proposte cosi' come sono):
+   con la base al livello 3 un'unita' per razza riceve una dote nuova. L'unita' prende una copia del suo tipo (T._up3) con i campi cambiati;
+   le unita' gia' in campo cambiano subito (lv3Units), le nuove nascono potenziate (spawnUnit). LV3UP_ON: razze accese (prova una alla volta). */
+const LV3UP={
+  lanciafiamme:{race:'durmagh',set:T=>({napalm:{t:3,dps:4,r:1.4}}),txt:' Livello 3: il fuoco resta a terra 3 secondi e brucia chi ci passa (4 danno/s).'},
+  arciere:{race:'thalren',set:T=>({slow:{f:.2,t:1.5},slowKeep:1}),txt:' Livello 3: le frecce rallentano del 20% per 1,5 secondi.'},
+  lama:{race:'vaelrith',set:T=>({stillStealth:1.5}),txt:' Livello 3: invisibile quando resta ferma per 1,5 secondi.'},
+  moto:{race:'scrappers',set:T=>({explode:Object.assign({},T.explode,{dmg:70,r:2.5})}),txt:' Livello 3: esplosione più forte (70 danno) e più larga.'}, /* 28 nov: 80/3 = 70,7% (p 0,02), troppo; utente 17:19: 70 e 2,5 */
+  sohei:{race:'tetsuryu',set:T=>({heal:Object.assign({},T.heal,{hps:4})}),txt:' Livello 3: cura 4 vita al secondo.'},
+  cogpesante:{race:'cogborn',set:T=>({rangedShield:.3}),txt:' Livello 3: lo scudo toglie il 30% del danno dei colpi da lontano.'},
+  /* 28 nov: Anguilla a 3 salti provata e tolta (Submariner 30,1% su 146 contro 50,0% su 72 con l'Anguilla spenta: il salto in piu' tira addosso nemici);
+     utente (21:49): al suo posto Tricheco +15% vita */
+  tricheco:{race:'submariner',set:T=>({hp:T.hp*1.15}),hpK:1.15,txt:' Livello 3: +15% vita.'},
+  gufo:{race:'sootwings',set:T=>({aoe:1.8}),txt:' Livello 3: bombe con area più larga.'}};
+let LV3UP_ON=['durmagh','thalren','vaelrith','scrappers','tetsuryu','cogborn','submariner','sootwings']; /* 28 nov: tutte accese dopo le serie (tools/potenziamenti_liv3/LEGGIMI.md) */
+function upOn(key){const L=LV3UP[key];return !!(L&&LV3UP_ON.includes(L.race));}
+function upT(key){const T=TYPES[key];if(!T._up3){const L=LV3UP[key];const C=Object.assign({},T,L.set(T),{up3:1});
+  /* 28 nov: nome e scheda letti ogni volta dal tipo di base, cosi' seguono la lingua scelta anche dopo (prima restavano nella lingua della prima salita) */
+  Object.defineProperty(C,'name',{get:()=>TYPES[key].name,enumerable:true});Object.defineProperty(C,'info',{get:()=>TYPES[key].info+LT(L.txt),enumerable:true});T._up3=C;}return T._up3;}
+function lv3Units(team){for(const u of units)if(!u.dead&&u.team===team&&!u.T.up3&&upOn(u.key)&&u.T===TYPES[u.key]){u.T=upT(u.key);const k=LV3UP[u.key].hpK;if(k){u.maxhp*=k;u.hp*=k;}}}
+/* Lanciafiamme: una pozza di fuoco per lanciafiamme (si sposta sull'ultimo colpo); brucia le unita' nemiche a terra, non gli edifici */
+const NAPALM=[];
+function addNapalm(src,x,z){const N=src.T.napalm;let f=NAPALM.find(q=>q.src===src);if(!f){f={src,x,z,until:0,fx:0};NAPALM.push(f);}f.x=x;f.z=z;f.until=now+N.t;}
+function napalmTick(dt){for(let i=NAPALM.length-1;i>=0;i--){const f=NAPALM[i];if(now>f.until){NAPALM.splice(i,1);continue;}const N=f.src.T.napalm;if(!N)continue;
+  for(const v of units){if(v.dead||v.away||v.team===f.src.team||(v.T&&v.T.fly))continue;if(Math.hypot(v.pos.x-f.x,v.pos.z-f.z)<N.r+v.ur*.5)damage(f.src,v,N.dps*dt);}
+  f.fx-=dt;if(f.fx<=0){f.fx=.35;if(VFXON)spawnFx('spark',f.x,.3+gy(f.x,f.z),f.z,0xff8a2a);}}}
+/* Lama d'ombra: ferma da almeno T.stillStealth secondi -> invisibile come la Spia (attaccare la scopre per 2 s, come sempre) */
+function stillTick(){for(const u of units){if(u.dead||!u.T.stillStealth)continue;if(u.slx===undefined||Math.hypot(u.pos.x-u.slx,u.pos.z-u.slz)>.02){u.slx=u.pos.x;u.slz=u.pos.z;u.movedAt=now;}}}
+function stillHidden(e){return !e.isB&&e.T&&e.T.stillStealth&&now-(e.movedAt===undefined?now:e.movedAt)>=e.T.stillStealth;}
+function damage(src,tgt,base){if(tgt.dead||tgt.away||src.team===tgt.team||airSafe(src,tgt))return;const A=src.isB?defOf(src):src.T;const tm=teams[src.team];
   let m=src.isB?1:tm.mods.dmg;if(!src.isB){if(A.ambush&&now-src.engagedAt<A.ambush[1]&&!(tgt.T&&tgt.T.race==='thalren'))m*=A.ambush[0];if(now<src.curseUntil)m*=1-src.curseF;if(A.fury)m*=1+A.fury*Math.max(0,1-src.hp/src.maxhp);}
   /* EROI: rinforzo del danno (aura di Ardun), valido fino a b.until */
   const hb=!src.isB&&src.buff&&src.buff.dmg&&src.buff.dmg.until>now?src.buff.dmg:null;if(hb)m*=1+hb.k;
   if(tgt.isB)m*=A.bldg||1;else if(A.antiBig&&tgt.T&&(tgt.T.big||tgt.T.elite))m*=A.antiBig; /* COGBORN: fucile anticarro dell'Automa pesante */
+  if(!tgt.isB&&tgt.T.rangedShield&&(src.isB||(A.rng||1)>=3))m*=1-tgt.T.rangedShield; /* COGBORN livello 3: scudo dell'Automa pesante */
   if(!tgt.isB)tgt.hurtAt=now;let arm=tgt.T.arm||0;if(!tgt.isB&&now<tgt.shredUntil)arm=Math.max(0,arm-tgt.shredA);if(!tgt.isB&&tgt.buff&&tgt.buff.arm&&tgt.buff.arm.until>now)arm=Math.max(0,arm-tgt.buff.arm.k); /* Squalo vicino a Morvane */
   arm*=1-(A.pierce||0);
   const d=base*m*(1-arm);tgt.hp-=d;if(hb&&typeof HSTAT!=='undefined'&&HSTAT[src.team])HSTAT[src.team].g+=Math.min(d,Math.max(0,tgt.hp+d))*hb.k/(1+hb.k);if(tgt.mon)monHit(tgt,src.team,Math.min(d,Math.max(0,tgt.hp+d)));if(window.__dmg){const k=src.key;window.__dmg[k]=(window.__dmg[k]||0)+Math.min(d,Math.max(0,tgt.hp+d));}tgt.hitFlash=.1;src.revealUntil=Math.max(src.revealUntil||0,now+2);
   if(A.steal&&!src.isB&&!tgt.isX){const ot=teams[tgt.team];const g=Math.min(ot.res.p,d*A.steal);ot.res.p-=g;tm.res.p+=d*A.steal;tm.stats.gath+=d*A.steal;}
-  if(!tgt.isB){if(A.slow){tgt.slowUntil=now+A.slow.t;tgt.slowF=Math.min(.7,A.slow.f*(tgt.T.arm>=.2?1.5:1));}if(A.curse){tgt.curseUntil=now+A.curse.t;tgt.curseF=A.curse.f;}if(A.shred){tgt.shredUntil=now+A.shred.t;tgt.shredA=A.shred.a;}if(tgt.T.stealth)tgt.revealUntil=Math.max(tgt.revealUntil,now+1.2);}
+  if(!tgt.isB){if(A.slow){const sf=Math.min(.7,A.slow.f*(tgt.T.arm>=.2?1.5:1));if(!(A.slowKeep&&tgt.slowUntil>now&&tgt.slowF>sf)){tgt.slowUntil=now+A.slow.t;tgt.slowF=sf;}}if(A.curse){tgt.curseUntil=now+A.curse.t;tgt.curseF=A.curse.f;}if(A.shred){tgt.shredUntil=now+A.shred.t;tgt.shredA=A.shred.a;}if(tgt.T.stealth)tgt.revealUntil=Math.max(tgt.revealUntil,now+1.2);}
   if(tgt.isX){if(tgt.hp<=0)killBlock(tgt);return;}
   const vt=teams[tgt.team];vt.alarm={x:src.pos.x,z:src.pos.z,t:now};
   if(tgt.team===ME&&picks.mode==='play'&&now-vt.alarmT>12){vt.alarmT=now;sndMine('alarm');toast(LT(tgt.T.worker||tgt.isB?'La tua base è sotto attacco':'Le tue unità sono sotto attacco'));}
@@ -4274,7 +4321,7 @@ function damage(src,tgt,base){if(tgt.dead||tgt.away||src.team===tgt.team||airSaf
   if(tgt.hp<=0){if(tgt.isB)killBuilding(tgt,src);else killUnit(tgt,src);}}
 function splash(src,cx,cz,rad,base,mult,skip){const list=[];for(const v of units){if(v.dead||v.team===src.team||v===skip)continue;if(Math.hypot(v.pos.x-cx,v.pos.z-cz)<rad+v.ur*.5)list.push(v);}
   for(const b of blds.concat(BLKS)){if(b.dead||b.team===src.team||b===skip)continue;if(Math.hypot(b.pos.x-cx,b.pos.z-cz)<rad+b.r)list.push(b);}list.forEach(v=>damage(src,v,base*mult));}
-function fire(src,t){const A=src.isB?src.T.def:src.T;const base=A.dps*A.cd;if(!src.isB)src.atkFlash=.16;src.revealUntil=Math.max(src.revealUntil||0,now+2);
+function fire(src,t){const A=src.isB?defOf(src):src.T;const base=A.dps*A.cd;if(!src.isB)src.atkFlash=.16;src.revealUntil=Math.max(src.revealUntil||0,now+2);
   sndShot(src,A);const P=A.proj?PROJ[A.proj]:null;const face=src.isB?Math.sign(t.pos.x-src.pos.x)||1:src.face;
   const from=new THREE.Vector3(src.pos.x+(src.isB?0:face*(src.T.big?1.6:.9)),gy(src.pos.x,src.pos.z)+(src.isB?Math.min(src.top-.6,4.5):(src.T.big?2.2:1.2)),src.pos.z);
   if(A.rail&&!src.isB){railShot(src,t,base,from);return;}
@@ -4283,7 +4330,7 @@ function fire(src,t){const A=src.isB?src.T.def:src.T;const base=A.dps*A.cd;if(!s
   if(P.k==='line'){const ly=flyLift(src);/* solo grafica: il colpo di un volante parte dall'alto; dur resta calcolato da terra (regole invariate) */
     if(A.proj==='bullet'&&!vfxMuzzle(ly?from.clone().setY(from.y+ly):from,t))spawnFx('flash',from.x,from.y+ly,from.z,0xfff2a8);projectiles.push({k:'line',from,to:t,src,t:0,dur:Math.max(.08,from.distanceTo(t.pos)/P.spd),base,aoe:A.aoe,sf:A.splash||.5,sp:mkGlow(P.col,P.s),ly});if(A.proj==='hex')vfxOrb(projectiles[projectiles.length-1]);}
   else if(P.k==='arc'){projectiles.push({k:'arc',from,aim:t.pos.clone(),src,t:0,dur:P.dur,h:P.h,base,aoe:A.aoe||1.2,ly:flyLift(src),sp:mkGlow(P.col,P.s,A.proj!=='magma'&&A.proj!=='shell'?false:true)});}
-  else{damage(src,t,base);if(A.aoe)splash(src,t.pos.x,t.pos.z,A.aoe,base,.6,t);if(A.proj==='flame'&&vfxJet('flame',from,t,VFXPX*(src.T.big?1.4:1)))return;if(A.proj==='spray'&&src.isB&&vfxJet('acid',new THREE.Vector3(src.pos.x,gy(src.pos.x,src.pos.z)+Math.min(src.top||3,4.5)*.62,src.pos.z),t,VFXPX*1.1))return; /* getto acido dalla bocca della Torretta (piu' in basso della cima) */if(A.proj==='water'&&src.isB&&vfxJet('water',new THREE.Vector3(src.pos.x,gy(src.pos.x,src.pos.z)+Math.min(src.top||3,4.5)*.62,src.pos.z),t,VFXPX*1.1))return;for(let k=1;k<=5;k++){const f=k/6;spawnFx('stream',from.x+(t.pos.x-from.x)*f,from.y+(1+gy(t.pos.x,t.pos.z)-from.y)*f,from.z+(t.pos.z-from.z)*f,P.col);}}}
+  else{damage(src,t,base);if(A.napalm&&!src.isB&&!t.isB&&!(t.T&&t.T.fly))addNapalm(src,t.pos.x,t.pos.z);if(A.aoe)splash(src,t.pos.x,t.pos.z,A.aoe,base,.6,t);if(A.proj==='flame'&&vfxJet('flame',from,t,VFXPX*(src.T.big?1.4:1)))return;if(A.proj==='spray'&&src.isB&&vfxJet('acid',new THREE.Vector3(src.pos.x,gy(src.pos.x,src.pos.z)+Math.min(src.top||3,4.5)*.62,src.pos.z),t,VFXPX*1.1))return; /* getto acido dalla bocca della Torretta (piu' in basso della cima) */if(A.proj==='water'&&src.isB&&vfxJet('water',new THREE.Vector3(src.pos.x,gy(src.pos.x,src.pos.z)+Math.min(src.top||3,4.5)*.62,src.pos.z),t,VFXPX*1.1))return;for(let k=1;k<=5;k++){const f=k/6;spawnFx('stream',from.x+(t.pos.x-from.x)*f,from.y+(1+gy(t.pos.x,t.pos.z)-from.y)*f,from.z+(t.pos.z-from.z)*f,P.col);}}}
 const RACEFX={durmagh:0xff8a3a,thalren:0x9be15d,vaelrith:0xc77dff,scrappers:0xc6ff4a,tetsuryu:0xffd0a0,cogborn:0x7fe6ff,submariner:0x8fe0ff,sootwings:0xe0c070};
 /* COGBORN, Automa Engine: cannone a rotaia. Colpo istantaneo: danno pieno al bersaglio e A.rail (60%) a ogni altro nemico
    che sta sulla linea dal cannone fino a 2 caselle oltre il bersaglio (entro 0,6 + mezzo corpo dalla linea). Solo unita', niente edifici. */
@@ -4491,7 +4538,7 @@ function completeItem(b,it){const tm=teams[b.team];
     else if(u.T.pray){if(!sendPray(u,b))u.order={kind:'move',x:u.pos.x+dx*2.5,z:u.pos.z+dz*2.5};}
     else if(b.rally)u.order={kind:'amove',x:b.rally.x+(GR()-.5)*2,z:b.rally.z+(GR()-.5)*2};
     else u.order={kind:'amove',x:u.pos.x+dx*2.5+(GR()-.5)*2,z:u.pos.z+dz*2.5};}}
-  else if(it.kind==='level'){tm.level=it.lvl;addHqExtra(b,it.lvl);if(b.team===ME&&picks.mode==='play'){toast(LTf('Base al livello {0}: nuovi edifici e unità disponibili',it.lvl));sndMine('chime');}}
+  else if(it.kind==='level'){tm.level=it.lvl;if(it.lvl>=3){lv3Towers(b.team);lv3Units(b.team);}addHqExtra(b,it.lvl);if(b.team===ME&&picks.mode==='play'){toast(LTf('Base al livello {0}: nuovi edifici e unità disponibili',it.lvl));sndMine('chime');}}
   else if(it.kind==='research'){tm.done[it.r]=1;const R=RESEARCH[it.r];
     /* armi e protezioni: +12% sul valore di base per ogni grado (1,12 poi 1,24) */
     if(it.r==='dmg'||it.r==='dmg2')tm.mods.dmg=1+.12*((tm.done.dmg?1:0)+(tm.done.dmg2?1:0));
@@ -4506,7 +4553,7 @@ function updateBuilding(b,dt){if(b.dead||!b.built)return;if(b.T.regen&&b.hp<b.ma
      consegnato negli ultimi 8 s, al massimo 1/s per deposito: conviene espandersi e difendere i pozzi */
   if(b.mn){let n=0;for(const [id,t] of b.mn){if(now-t<8)n++;else b.mn.delete(id);}tm.genAcc+=Math.min(1,.25*n)*dt;}
   if(b.queue.length){const it=b.queue[0];if(it.kind==='unit'&&popUsed(b.team)>CAP[tm.level]+0){}it.t+=dt;if(it.t>=it.time){b.queue.shift();completeItem(b,it);}}
-  if(b.T.def){b.cd-=dt;if(b.cd<=0){let best=null,bd=b.T.def.rng+b.r;for(const v of units){if(v.dead||v.team===b.team||v.mon||airSafe(b,v))continue;const d=d2(b,v);if(d<bd&&visibleTo(b.team,v)){bd=d;best=v;}}if(best){b.cd=b.T.def.cd;fire(b,best);}else b.cd=.3;}}}
+  if(b.T.def){b.cd-=dt;if(b.cd<=0){const D3=defOf(b);let best=null,bd=D3.rng+b.r;for(const v of units){if(v.dead||v.team===b.team||v.mon||airSafe(b,v))continue;const d=d2(b,v);if(d<bd&&visibleTo(b.team,v)){bd=d;best=v;}}if(best){b.cd=D3.cd;fire(b,best);}else b.cd=.3;}}}
 
 /* ---------- unita' ---------- */
 function updateUnit(u,dt){if(u.dead){u.deathT+=dt;return;}
@@ -4677,7 +4724,7 @@ function step(dt){now+=dt;if(typeof monCycle==='function'&&gameOn)monCycle();
   for(const tm of teams)if(tm.ai)aiUpdate(tm,dt);
   for(const u of units)updateUnit(u,dt);
   if(typeof heroStep==='function')heroStep(dt);
-  heals(dt);cogRepair(dt);subDome(dt);separate();
+  heals(dt);cogRepair(dt);subDome(dt);if(LV3UP_ON.length){napalmTick(dt);stillTick();}separate();
   for(const b of blds)updateBuilding(b,dt);
   for(const tm of teams){if(tm.genAcc>=1){const k=Math.floor(tm.genAcc);tm.genAcc-=k;tm.res.s+=k;tm.stats.gath+=k;}}
   for(const n of nodes){if(n.regen&&n.amt<n.max){const was=n.amt<1;n.amt=Math.min(n.max,n.amt+n.regen*dt);if(was&&n.amt>=1)nodeChanged(n);}}
@@ -4696,7 +4743,7 @@ function clearWorld(){MASTQ=[];units.forEach(removeUnit);if(typeof MONS!=='undef
   nodes.forEach(n=>scene.remove(n.G));nodes=[];if(nodeDecor){scene.remove(nodeDecor);nodeDecor=null;}projectiles.forEach(p=>{scene.remove(p.sp);p.sp.material.dispose();});projectiles=[];fx.forEach(f=>{scene.remove(f.sp);f.sp.material.dispose();});fx=[];if(typeof vfxClear==='function')vfxClear();
   blkClear();scorchClear();selection.clear();placing=null;ghost.visible=false;selDirty=true;}
 function scorchClear(){scene.children.filter(o=>o.isMesh&&o.geometry===shadowGeo&&o.material.color&&o.material.color.getHex&&o.material.color.getHex()===0x0a0806).forEach(o=>scene.remove(o));}
-function startGame(){clearWorld();if(typeof HSTAT!=='undefined')HSTAT=[{n:0,d:0,g:0},{n:0,d:0,g:0}];DOME=[0,0];rollFoe();if(mapUsed||picks.seed!=null)newMap(picks.seed);else if(MAPCHK&&freeBridges(true))newMap(MG.seed);MAPCHK=false;mapUsed=true;rollLayout();now=0;ended=false;endTimer=-1;
+function startGame(){clearWorld();NAPALM.length=0;if(typeof HSTAT!=='undefined')HSTAT=[{n:0,d:0,g:0},{n:0,d:0,g:0}];DOME=[0,0];rollFoe();if(mapUsed||picks.seed!=null)newMap(picks.seed);else if(MAPCHK&&freeBridges(true))newMap(MG.seed);MAPCHK=false;mapUsed=true;rollLayout();now=0;ended=false;endTimer=-1;
   /* partita insieme (picks.net): due giocatori, nessuna IA, numeri casuali delle regole col seme comune, numeri delle cose da 0 */
   const NETG=!!picks.net;ME=NETG?picks.net.me:0;GRNG=NETG?rngS(picks.seed*13+7):null;if(NETG)uid=0;else LOCK.on=false;
   teams=[makeTeam(0,picks.me,picks.mode==='watch'),makeTeam(1,foeRace,!NETG)];if(picks.mode==='play'&&!NETG){const D=DIFF[picks.diff]||DIFF.normal;Object.assign(teams[1],{eco:D.eco,think:D.think,wave0:D.wave0,waveInc:D.waveInc,atk:D.atk,elMax:D.elMax,elT:D.elT});}
@@ -5178,7 +5225,7 @@ const FOG={on:false,
   vis:new Uint8Array(GW*GH),flat:new Uint8Array(GW*GH),exp:new Uint8Array(GW*GH),tgt:new Uint8Array(GW*GH),cur:new Float32Array(GW*GH),
   t:0,tex:null,U:null,ghosts:[],canvas:null};
 /* quanto vede ogni cosa (caselle) */
-function fogSight(e){if(e.isB){if(!e.built)return 2.5+e.r;return e.T.def?Math.max(7+e.r,e.T.def.rng+e.r+1):6+e.r;}
+function fogSight(e){if(e.isB){if(!e.built)return 2.5+e.r;return e.T.def?Math.max(7+e.r,defOf(e).rng+e.r+1):6+e.r;}
   const T=e.T;if(T.worker)return 7;let s=Math.max(8,(T.rng||1)+1.5);if(T.big)s+=1;if(T.stealth)s+=1;return s;}
 /* ===== VISTA DELLE SQUADRE (regole, versione 66b "IA onesta", scelta dell'utente il 28 ottobre) =====
    Calcolata nella simulazione ogni 0,25 s (insieme all'altura), anche nel simulatore dei tornei, senza nulla di casuale.
@@ -5602,7 +5649,7 @@ function renderSel(){const el=$('#sel');const sel=[...selection].filter(e=>!e.de
   else if(sel[0].isB){const b=sel[0],T=b.T,mine=b.team===ME||picks.mode==='watch';
     h='<div class="ttl">'+esc(T.name)+(b.isX?' <span class="foe">'+LT('ostacolo')+'</span>':b.team!==ME&&picks.mode!=='watch'?' <span class="foe">'+LT('nemico')+'</span>':'')+'</div>'+bar(b.built?b.hp/b.maxhp:b.prog,b.built?'#8fd16a':'#6fb3e6')+'<div class="sub">'+(b.built?fmt(b.hp)+' / '+fmt(b.maxhp)+' '+LT('vita'):LTf('In costruzione · {0}%',Math.round(b.prog*100))+(bldLeft(b)>=0?' · '+fmtLeft(bldLeft(b)):''))+'</div>';
     if(mine&&b.queue.length)h+='<div class="queue">'+b.queue.map((it,i)=>'<button type="button" class="qi" data-q="'+i+'" title="'+LT('Annulla e recupera le risorse')+'">'+(it.kind==='unit'?'<img alt="" src="'+icon(it.key,b.team)+'">':'<span class="gl">'+(it.kind==='level'?LT('LIV')+' '+it.lvl:RESEARCH[it.r].glyph)+'</span>')+(i===0?'<i style="width:'+Math.round(it.t/it.time*100)+'%"></i><b class="qt">'+fmtLeft(it.time-it.t)+'</b>':'')+'</button>').join('')+'</div>';
-    else h+='<div class="hint">'+esc(T.info)+(b.T.def?LTf(' Danno {0}/s, gittata {1}.',T.def.dps,T.def.rng):'')+'</div>';}
+    else h+='<div class="hint">'+esc(T.info)+(b.T.def?LTf(' Danno {0}/s, gittata {1}.',+defOf(b).dps.toFixed(1),defOf(b).rng)+(defHpK(b)>1?LT(' Rinforzata dal livello 3 della base.'):LT(' Al livello 3 della base: +20% vita e danno, +0,5 gittata.')):'')+'</div>';}
   else{const us=sel.filter(u=>!u.isB&&!u.isN);if(!us.length){const n=sel[0];h=n&&n.isN?'<div class="ttl">'+LTf('Giacimento: {0}',LT({vent:'Bocca di magma',sap:'Albero di linfa',gold:'Vena d’oro',rice:'Campo di riso',lega:'Giacimento di Lega antica',kelp:'Campo di alghe',trinket:'Mucchio di Trinkets',scrap:n.wreck?'Relitto':'Cumulo di rottami'}[n.kind]))+'</div><div class="sub">'+LTf('{0} rimasti',fmt(n.amt))+'</div>':'';}
     else if(us.length===1){const u=us[0],T=u.T;h='<div class="one"><img alt="" src="'+icon(u.key,u.team)+'"><div style="min-width:0"><div class="ttl">'+esc(T.name)+(u.team!==ME&&picks.mode!=='watch'?' <span class="foe">'+LT(u.mon?'mostro':'nemico')+'</span>':'')+'</div>'+bar(u.hp/u.maxhp,'#8fd16a')+'<div class="sub">'+fmt(u.hp)+' / '+fmt(u.maxhp)+' '+LT('vita')+(u.carry?LTf(' · trasporta {0}',u.carry.amt):'')+'</div></div></div>'+
       '<div class="stats"><div>'+LT('Danno/s')+'<b>'+T.dps+'</b></div><div>'+LT('Gittata')+'<b>'+T.rng+'</b></div><div>'+LT('Corazza')+'<b>'+Math.round(T.arm*100)+'%</b></div><div>'+LT('Velocità')+'<b>'+T.spd+'</b></div></div><div class="spec">'+esc(T.info)+'</div>';}
