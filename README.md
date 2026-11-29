@@ -43,7 +43,7 @@ Parti con la base principale e cinque lavoratori già al lavoro. Raccogli le ris
 | Razza | Chi sono | Risorse | Élite | Eroe |
 |---|---|---|---|---|
 | **Durmagh** | Nani vulcanici | Magma e Black Oil | Magminator; dalla v97 anche Dürktan, comandante dei Cuirassier (Muro di scudi: +25% corazza per 8 s) | Ardun Doran: più danno a Fucilieri, Mortai, Lanciafiamme e Magminator |
-| **Thalren** | Elfi silvani | Linfa | Custode della foresta | Talruin Erem: i Druidi delle radici curano di più |
+| **Thalren** | Elfi silvani | Linfa | Custode della foresta; dalla v98 anche gli Spiriti del sottobosco, tre gnomi addestrati insieme (Il bosco si chiude: nemici a terra −30% di movimento per 15 s) | Talruin Erem: i Druidi delle radici curano di più |
 | **Vaelrith** | Elfi oscuri, setta steampunk che prega | Oro e preghiere | The Sealed | Euschess: preghiere in più vicino al Santuario oscuro |
 | **Scrappers** | Goblin rottamai chimici | Rottami e fanghi tossici | Krankenstein | Ruttam: rottami da ogni nemico che cade vicino a lui |
 | **Tetsuryū** | Gli ultimi umani di Untum, popolo dell'est | Riso | Fudō Myōō | Daimyo Oda: più danno a Samurai e Ronin |
@@ -94,7 +94,7 @@ You start with your main base and five workers already gathering. Collect your r
 | Race | Who they are | Resources | Elite | Hero |
 |---|---|---|---|---|
 | **Durmagh** | Volcanic dwarves | Magma and Black Oil | Magminator; since v97 also Dürktan, Cuirassier commander (Shield Wall: +25% armor for 8 s) | Ardun Doran: more damage for Riflemen, Mortars, Flamethrowers and Magminators |
-| **Thalren** | Forest elves | Sap | Forest Warden | Talruin Erem: Root Druids heal more |
+| **Thalren** | Forest elves | Sap | Forest Warden; since v98 also the Undergrowth Spirits, three gnomes trained together (Closing Woods: enemy ground troops −30% movement for 15 s) | Talruin Erem: Root Druids heal more |
 | **Vaelrith** | Dark elves, a praying steampunk sect | Gold and prayers | The Sealed | Euschess: extra prayers near the Dark Sanctuary |
 | **Scrappers** | Chemical scrapper goblins | Scrap and toxic sludge | Krankenstein | Ruttam: scrap from every enemy that falls near him |
 | **Tetsuryū** | The last humans of Untum, a people of the east | Rice | Fudō Myōō | Daimyo Oda: more damage for Samurai and Ronin |
