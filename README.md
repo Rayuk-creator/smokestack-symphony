@@ -46,7 +46,7 @@ Parti con la base principale e cinque lavoratori già al lavoro. Raccogli le ris
 | **Thalren** | Elfi silvani | Linfa | Custode della foresta; dalla v98 anche gli Spiriti del sottobosco, tre gnomi addestrati insieme (Il bosco si chiude: nemici a terra −30% di movimento per 15 s) | Talruin Erem: i Druidi delle radici curano di più |
 | **Vaelrith** | Elfi oscuri, setta steampunk che prega | Oro e preghiere | The Sealed | Euschess: preghiere in più vicino al Santuario oscuro |
 | **Scrappers** | Goblin rottamai chimici | Rottami e fanghi tossici | Krankenstein | Ruttam: rottami da ogni nemico che cade vicino a lui |
-| **Tetsuryū** | Gli ultimi umani di Untum, popolo dell'est | Riso | Fudō Myōō | Daimyo Oda: più danno a Samurai e Ronin |
+| **Tetsuryū** | Gli ultimi umani di Untum, popolo dell'est | Riso | Fudō Myōō; dalla v99 anche gli Ashigaru col teppō, tre archibugieri addestrati insieme (Salva a tre file: per 8 s sparano il 60% più spesso) | Daimyo Oda: più danno a Samurai, Ronin e Ashigaru |
 | **Cogborn** | Automi fuggiti dai nani, si riparano tra loro | Lega antica ed Etere | Automa Engine | The Clockwork: più vita ai Cogborn vicini |
 | **Submariner** | Pesci mutati dall'inquinamento, in scafandro; la loro base nasce in riva al mare e dentro la cupola d'acqua si curano | Alghe | Kraken | Admiral Morvane: più danno a Granchi e Balene |
 | **Sootwings** | Corvi mutati dallo smog, spazzini del cielo; la loro base è un dirigibile ancorato che si può sganciare e spostare | Trinkets | Roc | Matron Muninn: le unità vicine si muovono più veloci |
@@ -97,7 +97,7 @@ You start with your main base and five workers already gathering. Collect your r
 | **Thalren** | Forest elves | Sap | Forest Warden; since v98 also the Undergrowth Spirits, three gnomes trained together (Closing Woods: enemy ground troops −30% movement for 15 s) | Talruin Erem: Root Druids heal more |
 | **Vaelrith** | Dark elves, a praying steampunk sect | Gold and prayers | The Sealed | Euschess: extra prayers near the Dark Sanctuary |
 | **Scrappers** | Chemical scrapper goblins | Scrap and toxic sludge | Krankenstein | Ruttam: scrap from every enemy that falls near him |
-| **Tetsuryū** | The last humans of Untum, a people of the east | Rice | Fudō Myōō | Daimyo Oda: more damage for Samurai and Ronin |
+| **Tetsuryū** | The last humans of Untum, a people of the east | Rice | Fudō Myōō; since v99 also the Teppō Ashigaru, three arquebusiers trained together (Three-Rank Volley: for 8 s they fire 60% more often) | Daimyo Oda: more damage for Samurai, Ronin and Ashigaru |
 | **Cogborn** | Automatons that escaped the dwarves and repair each other | Ancient Alloy and Ether | Engine Automaton | The Clockwork: more health for nearby Cogborn |
 | **Submariner** | Fish mutated by pollution, in diving suits; their base starts by the sea and they heal inside their water dome | Kelp | Kraken | Admiral Morvane: more damage for Crabs and Whales |
 | **Sootwings** | Crows mutated by the smog, scavengers of the sky; their base is an anchored airship that can be unanchored and moved | Trinkets | Roc | Matron Muninn: nearby units move faster |
