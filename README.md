@@ -42,7 +42,7 @@ Parti con la base principale e cinque lavoratori già al lavoro. Raccogli le ris
 ### Le otto razze
 | Razza | Chi sono | Risorse | Élite | Eroe |
 |---|---|---|---|---|
-| **Durmagh** | Nani vulcanici | Magma e Black Oil | Magminator | Ardun Doran: più danno a Fucilieri, Mortai, Lanciafiamme e Magminator |
+| **Durmagh** | Nani vulcanici | Magma e Black Oil | Magminator; dalla v97 anche Dürktan, comandante dei Cuirassier (Muro di scudi: +25% corazza per 8 s) | Ardun Doran: più danno a Fucilieri, Mortai, Lanciafiamme e Magminator |
 | **Thalren** | Elfi silvani | Linfa | Custode della foresta | Talruin Erem: i Druidi delle radici curano di più |
 | **Vaelrith** | Elfi oscuri, setta steampunk che prega | Oro e preghiere | The Sealed | Euschess: preghiere in più vicino al Santuario oscuro |
 | **Scrappers** | Goblin rottamai chimici | Rottami e fanghi tossici | Krankenstein | Ruttam: rottami da ogni nemico che cade vicino a lui |
@@ -93,7 +93,7 @@ You start with your main base and five workers already gathering. Collect your r
 ### The eight races
 | Race | Who they are | Resources | Elite | Hero |
 |---|---|---|---|---|
-| **Durmagh** | Volcanic dwarves | Magma and Black Oil | Magminator | Ardun Doran: more damage for Riflemen, Mortars, Flamethrowers and Magminators |
+| **Durmagh** | Volcanic dwarves | Magma and Black Oil | Magminator; since v97 also Dürktan, Cuirassier commander (Shield Wall: +25% armor for 8 s) | Ardun Doran: more damage for Riflemen, Mortars, Flamethrowers and Magminators |
 | **Thalren** | Forest elves | Sap | Forest Warden | Talruin Erem: Root Druids heal more |
 | **Vaelrith** | Dark elves, a praying steampunk sect | Gold and prayers | The Sealed | Euschess: extra prayers near the Dark Sanctuary |
 | **Scrappers** | Chemical scrapper goblins | Scrap and toxic sludge | Krankenstein | Ruttam: scrap from every enemy that falls near him |
