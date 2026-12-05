@@ -75,14 +75,14 @@ h1{font-family:var(--f-display);font-weight:800;font-size:34px;letter-spacing:.0
     <div><div class="eyebrow">Smokestack Symphony</div><h1 data-t="Plancia">Plancia</h1></div>
     <p class="hint" data-t="intro">Sul tablet dove giochi apri il Menu (o la schermata iniziale) e premi «Secondo schermo»: comparirà un codice di 5 lettere. Scrivilo qui. Serve internet su tutti e due.</p>
     <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODICE" aria-label="Codice">
-    <div class="row"><button class="primary" id="bGo" type="button" data-t="Collega">Collega</button></div>
+    <div class="row"><button class="primary" id="bGo" type="button" data-t="Collega">Collega</button><button id="bBack" type="button" data-t="Torna al gioco" hidden>Torna al gioco</button></div>
     <p class="hint" id="connMsg" aria-live="polite"></p>
   </div>
 </div>
 <div id="app" hidden>
   <div id="mapBox"><canvas id="map" aria-label="Mappa"></canvas>
     <div id="idle" hidden></div>
-    <div id="tools"><button id="bFull" type="button" aria-label="Schermo intero">⛶</button><button id="bOff" type="button" data-t="Scollega">Scollega</button></div>
+    <div id="tools"><button id="bBack2" type="button" data-t="Torna al gioco" hidden>Torna al gioco</button><button id="bFull" type="button" aria-label="Schermo intero">⛶</button><button id="bOff" type="button" data-t="Scollega">Scollega</button></div>
   </div>
   <div id="side">
     <div class="card plate wide"><div class="top"><span class="big" id="mapName">—</span><span class="big" id="clock">0:00</span></div><div class="mut" id="matchup"></div></div>
@@ -107,9 +107,9 @@ const EN={'Plancia':'Command board','intro':'On the tablet you play on, open the
   'Disegno la mappa…':'Drawing the map…','Popolazione':'Population','Livello':'Level','Esercito':'Army','Lavoratori':'Workers','Giorno':'Day','Notte':'Night','Notte tra {0}':'Night in {0}','Giorno tra {0}':'Day in {0}',
   'Sereno':'Clear','ancora {0}':'{0} left','{0} tra {1}':'{0} in {1}','Niente altro in arrivo':'Nothing else coming','Nessuna produzione in corso':'Nothing in production',
   'vivo':'alive','In addestramento':'In training','Morto: rinasce dalla base a metà prezzo':'Dead: reborn from the base at half price','Non ancora addestrato (base al livello 2)':'Not trained yet (base at level 2)',
-  'qui':'here','ritirato':'away','morto':'dead','di giorno':'by day','di notte':'by night','lato nord':'north side','lato sud':'south side','Nessun mostro su questa mappa':'No monsters on this map',
+  'qui':'here','ritirato':'away','morto':'dead','di giorno':'by day','di notte':'by night','dalla tua parte':'your side','dalla parte nemica':'enemy side','Nessun mostro su questa mappa':'No monsters on this map',
   'In pausa':'Paused','Partita finita':'Match over','In coda: {0}':'Queued: {0}','Edificio':'Building','In costruzione':'Under construction','tocca per vederlo':'tap to view',
-  'smog':'Smog','pioggia':'Rain','acida':'Acid rain','cenere':'Ash fall','neve':'Snow','temporale':'Thunderstorm','vs':'vs'};
+  'Torna al gioco':'Back to the game','smog':'Smog','pioggia':'Rain','acida':'Acid rain','cenere':'Ash fall','neve':'Snow','temporale':'Thunderstorm','vs':'vs'};
 let LANG=(()=>{try{const l=localStorage.getItem('ss_lang');if(l==='it'||l==='en')return l;}catch(e){}return /^it\b/i.test(navigator.language||'')?'it':'en';})();
 const IT_MET={smog:'Smog',pioggia:'Pioggia',acida:'Pioggia acida',cenere:'Pioggia di cenere',neve:'Neve',temporale:'Temporale'};
 function T(s){return LANG==='en'&&EN[s]!==undefined?EN[s]:s;}
@@ -247,12 +247,17 @@ function panel(){const st=S.st,M=S.map;if(!st||!M)return;
     return '<div class="q" data-i="'+i+'">'+(u?'<img alt="" src="'+u+'">':'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">')+'<div class="tx"><div class="nm">'+esc(q.k==='build'?q.b:q.w)+'</div><div class="sm">'+esc(q.k==='build'?T('In costruzione'):q.b)+(q.n>1?' · '+esc(Tf('In coda: {0}',q.n-1)):'')+'</div><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div></div><div class="s">'+mmss(q.s)+'</div></div>';}).join(''):'<div class="mut">'+esc(T('Nessuna produzione in corso'))+'</div>');
   $('#queue').onclick=e=>{const el=e.target.closest('.q');if(!el)return;const q=S.st.Q[+el.dataset.i];if(q)camTo(q.x,q.z);};
   /* mostri */
-  setH('#mons',st.M.length?st.M.map(m=>'<div class="mon"><span>'+esc(m.n)+' <span class="mut">· '+esc(T(m.night?'di notte':'di giorno'))+'</span></span><span class="tag '+(m.st==='qui'?'ok':m.st==='morto'?'dead':'no')+'">'+esc(T(m.st==='via'?'ritirato':m.st))+'</span></div>').join(''):'<div class="mut">'+esc(T('Nessun mostro su questa mappa'))+'</div>');}
+  /* due mostri con lo stesso nome (Illumina: uno per parte) -> si dice da che parte sta ciascuno */
+  const dup=n=>st.M.filter(x=>x.n===n).length>1,side=m=>m.side===M.me?T('dalla tua parte'):T('dalla parte nemica');
+  setH('#mons',st.M.length?st.M.map(m=>'<div class="mon"><span>'+esc(m.n)+' <span class="mut">· '+esc(T(m.night?'di notte':'di giorno'))+(dup(m.n)&&(m.side===0||m.side===1)?' · '+esc(side(m)):'')+'</span></span><span class="tag '+(m.st==='qui'?'ok':m.st==='morto'?'dead':'no')+'">'+esc(T(m.st==='via'?'ritirato':m.st))+'</span></div>').join(''):'<div class="mut">'+esc(T('Nessun mostro su questa mappa'))+'</div>');}
 
 /* ---------- pulsanti ---------- */
 $('#bGo').addEventListener('click',go);
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 $('#bOff').addEventListener('click',stop);
+/* plancia aperta da dentro il gioco («Usa come plancia», src/schermo2.js): «Torna al gioco» ricarica il gioco */
+const EMB=(()=>{try{return !!(window.frameElement&&window.frameElement.id==='planciaFrame');}catch(e){return false;}})();
+if(EMB){for(const id of ['#bBack','#bBack2']){const b=$(id);b.hidden=false;b.addEventListener('click',()=>{try{S.want=false;if(S.peer)S.peer.destroy();}catch(e){}try{window.parent.location.reload();}catch(e){}});}}
 $('#bFull').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}});
 /* all'apertura si ricollega da solo all'ultimo codice usato */
 try{const c=localStorage.getItem('ss_plancia');if(c&&/^[A-Z]{5}$/.test(c)){$('#code').value=c;go();}}catch(e){}
