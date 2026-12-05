@@ -2036,7 +2036,7 @@ const TYPES={
   cuirassier:U({name:'Cuirassier',cost:[115,0],pop:2,time:20,hp:330,dps:7,spd:2.4,arm:.35,cd:1.2,info:'Nano corazzato con scudo e martello a pistone: fa poco danno, ma regge l’urto in prima linea.'}),
   /* 29 nov: DURKTAN, comandante elite dei Cuirassier (scelta dell'utente: elite unica con minifeat, l'IA lo usa con almeno 3 Cuirassier vicini).
      Non ha il segno 'elite' del gioco (non toglie il posto al Magminator nell'IA e non prende il danno anticarro): e' unico con max:1. */
-  durktan:U({name:'Dürktan',lvl:3,cost:[300,0],pop:3,time:40,hp:700,dps:12,rng:1.4,spd:2.4,arm:.4,cd:1.4,max:1,feat:{arm:.25,t:8,cd:60,r:7,keys:['cuirassier','durktan']},info:'Élite, uno solo. Comandante dei Cuirassier. Abilità Muro di scudi: per 8 secondi i Cuirassier vicini e lui stesso hanno +25% di corazza; poi si ricarica in 60 secondi.'}),
+  durktan:U({name:'Dürktan',lvl:3,cost:[300,0],pop:3,time:40,hp:700,ur:1.25 /* corpo da unita' grande (4 dic, controllo della fisica: disegno grande come un Magminator) */,dps:12,rng:1.4,spd:2.4,arm:.4,cd:1.4,max:1,feat:{arm:.25,t:8,cd:60,r:7,keys:['cuirassier','durktan']},info:'Élite, uno solo. Comandante dei Cuirassier. Abilità Muro di scudi: per 8 secondi i Cuirassier vicini e lui stesso hanno +25% di corazza; poi si ricarica in 60 secondi.'}),
   lanciafiamme:U({name:'Lanciafiamme',lvl:2,cost:[140,0],pop:2,time:24,hp:240,dps:14,rng:2.6,spd:2.4,arm:.25,cd:.5,aoe:1.4,pierce:.6,proj:'flame',info:'Fuoco ad area che ignora parte della corazza. Ottimo contro i gruppi.'}),
   mortaio:U({name:'Mortaio cingolato',lvl:2,cost:[190,0],pop:3,time:30,hp:200,dps:17,rng:9.5,minRng:3,spd:1.8,arm:.2,cd:3,aoe:2,bldg:2.5,proj:'shell',big:1,info:'Artiglieria a lunga gittata, devastante contro gli edifici. Non spara da vicino.'}),
   magminator:U({name:'Magminator',lvl:3,cost:[420,0],pop:6,time:55,hp:1150,dps:30,rng:4.5,spd:1.9,arm:.4,cd:1.5,aoe:1.6,bldg:1.5,proj:'magma',big:1,elite:1,info:'Colosso cingolato alimentato a magma. Lento e quasi inarrestabile.'}),
@@ -3189,12 +3189,19 @@ function pxAnimTex(key){if(typeof EXTANIM==='undefined'||!EXTANIM[key]||typeof I
   const tex=new THREE.Texture(I.im);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.wrapS=THREE.RepeatWrapping;tex.repeat.set(1/A.n,1);
   if(I.im.complete&&I.im.naturalWidth)tex.needsUpdate=true;I.tex.push(tex);return {tex,n:A.n,ar:A.ar};}
 function pxAnim(G,key,x,z,w,fps){if(typeof Image==='undefined')return typeof EXTANIM!=='undefined'&&EXTANIM[key]?{}:null;const T=pxAnimTex(key);if(!T)return null;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:T.tex,alphaTest:.5}));
-  sp.center.set(.5,.03);sp.position.set(x,0,z);sp.scale.set(w,w*T.ar,1);sp.userData.keep=1;G.add(sp);MAP2.anim.push({tex:T.tex,n:T.n,fps,ph:Math.random()*T.n});return sp;}
+  sp.center.set(.5,.03);sp.position.set(x,0,z);sp.scale.set(w,w*T.ar,1);sp.userData.keep=1;G.add(sp);MAP2.anim.push({tex:T.tex,n:T.n,fps,ph:Math.random()*T.n});return PXLAST=sp;}
 /* pompa di petrolio PixelLab (20 nov): animata se c'e' la striscia (stessa larghezza del disegno fermo, k = ritaglio animato / ritaglio fermo, cx/cy = stesso punto d'appoggio), se no il disegno fermo; ostacolo uguale nei due casi */
 function pumpPx(G,n,x,z){const A=typeof EXTANIM!=='undefined'&&EXTANIM['pump'+n];if(A){const sp=pxAnim(G,'pump'+n,x,z,5.2*(A.k||1),5);if(sp){if(sp.isSprite){if(A.cx!=null)sp.center.set(A.cx,A.cy);CONTACT.add(sp,3.4,3.4*.55,.6);}return true;}}return !!pxObj(G,'pump'+n,x,z,5.2,3.4);}
+/* IMPRONTA dei grandi oggetti PixelLab della Valley (4 dic, controllo della fisica, scelta dell'utente): cerchi calcolati dalla sagoma
+   (tools/controllo_fisica_dic/impronte_valley.py, che riscrive la riga PXFOOT), in frazioni della larghezza dello sprite rispetto al suo punto
+   d'appoggio. Prima era un solo cerchio sul piede del disegno. Questi sprite (pxObj e pxAnim, userData.keep) con lo specchio NON si capovolgono:
+   i cerchi ricordano lo scarto dal punto d'appoggio (fdx, come Illumina). */
+const PXFOOT={"camp1":[[-0.1625,-0.6042,0.275],[0.1875,-0.6042,0.275],[-0.3208,-0.3792,0.1357],[0.3292,-0.3625,0.1272],[0.3042,-0.0958,0.1161],[-0.3708,-0.7875,0.0917],[-0.0542,-0.1125,0.0886]],"camp2":[[0.1375,-0.5931,0.2902],[-0.1958,-0.5847,0.2335],[-0.3458,-0.4014,0.1417],[0.3458,-0.3847,0.1417],[-0.3292,-0.2597,0.1133],[0.3375,-0.1097,0.0943],[0.0208,-0.3264,0.0901],[0.0042,-0.1014,0.0833]],"camp3":[[-0.2284,-0.5216,0.2295],[0.1853,-0.5733,0.181],[-0.0043,-0.5819,0.1724],[0.3578,-0.5129,0.1207],[-0.2974,-0.2974,0.1042],[-0.3233,-0.0819,0.1038],[0.3491,-0.6509,0.1034],[0.194,-0.2026,0.0849]],"camp4":[[-0.0636,-0.589,0.3136],[0.2415,-0.6737,0.2288],[-0.3263,-0.7669,0.1356],[-0.3347,-0.428,0.1324],[0.1822,-0.3771,0.114],[-0.3771,-0.5551,0.1062],[0.3602,-0.1483,0.1017],[-0.3686,-0.2924,0.0959]],"mine1":[[0.0087,-0.4217,0.4509],[-0.2,-0.8217,0.1217],[0.2,-0.8304,0.113]],"mine2":[[0.0085,-0.406,0.4438],[0.2051,-0.8077,0.1282],[-0.188,-0.8077,0.12]],"mine3":[[0.0219,-0.519,0.4035],[-0.2237,-0.1944,0.1342],[-0.3553,-0.6681,0.118],[0.3816,-0.3348,0.1053],[0.2237,-0.1681,0.1027]],"mine4":[[0.0187,-0.5062,0.4072],[0.3364,-0.2445,0.1402],[0.2243,-0.1511,0.1156],[-0.3738,-0.3941,0.1121],[-0.1869,-0.1511,0.1121]],"mine5":[[0.0043,-0.421,0.4474],[-0.1853,-0.8348,0.1121],[0.1767,-0.8348,0.1121]],"mine6":[[0.0307,-0.4313,0.416],[-0.2851,-0.1594,0.1447],[-0.3728,-0.326,0.114],[0.1623,-0.826,0.1053]],"mine7":[[0.0044,-0.5132,0.4055],[0.3289,-0.2675,0.147],[0.2149,-0.1623,0.1256],[-0.3728,-0.364,0.1056]],"mine8":[[-0.0092,-0.4817,0.3987],[0.2385,-0.1606,0.1288],[0.2294,-0.8028,0.1248],[0.3578,-0.3257,0.1193],[-0.367,-0.2982,0.115],[-0.2202,-0.1422,0.1038]],"refin1":[[-0.0083,-0.3815,0.4009],[0.0992,-0.77,0.1322],[-0.0413,-0.7865,0.1157]],"refin2":[[-0.0212,-0.4195,0.3817],[0.3178,-0.2415,0.1619],[0.3263,-0.5805,0.161],[-0.3517,-0.2246,0.1356],[0.3686,-0.4195,0.1186],[0.1992,-0.7331,0.1131],[0.2161,-0.1144,0.1102]],"refin3":[[-0.0081,-0.4458,0.373],[-0.3415,-0.2751,0.1341],[0.2033,-0.7547,0.1301],[0.3415,-0.3157,0.0976]],"refin4":[[-0.0407,-0.4214,0.3811],[0.2764,-0.2019,0.2],[-0.0325,-0.8035,0.1333],[0.3415,-0.397,0.1164],[0.1138,-0.0718,0.1057],[-0.1707,-0.7873,0.1028],[-0.3089,-0.6978,0.0989],[-0.374,-0.2344,0.0979]],"tank1":[[0.0256,-0.4487,0.3812],[-0.2735,-0.2094,0.1624],[-0.3504,-0.3803,0.1368],[0.2991,-0.7222,0.1351],[0.094,-0.8248,0.1302],[0.2564,-0.141,0.1111]],"tank2":[[-0.0127,-0.4732,0.4127],[0.2924,-0.1935,0.141],[0.3093,-0.7444,0.114],[-0.0381,-0.8884,0.1034]],"tank3":[[0.094,-0.463,0.357],[-0.2479,-0.3519,0.1968],[0.0085,-0.1125,0.1282],[0.0256,-0.8134,0.1111],[0.1368,-0.8219,0.1057],[-0.1197,-0.1724,0.1043]],"tank4":[[0.0647,-0.5072,0.3787],[0.0905,-0.8865,0.1928],[0.306,-0.1968,0.181],[-0.306,-0.4124,0.1674],[-0.2026,-0.2313,0.1382]],"tower1":[[0.0056,-0.4796,0.4335],[-0.3278,-0.2019,0.1423],[0.3611,-0.2241,0.1181],[-0.3389,-0.7463,0.1094]],"tower2":[[0.0337,-0.4326,0.3982],[0.2809,-0.7472,0.1685],[-0.2135,-0.7584,0.1573],[-0.3258,-0.2528,0.1528],[0.2921,-0.1292,0.1358]],"tower3":[[-0.005,-0.3683,0.3936],[0.135,-0.7383,0.19],[-0.145,-0.7383,0.1897],[0.335,-0.1683,0.1304]],"tower4":[[0.0337,-0.53,0.3305],[0.191,-0.2266,0.2314],[-0.2921,-0.3951,0.1281],[0.2247,-0.7996,0.1124],[-0.3371,-0.2715,0.1124],[-0.1573,-0.7996,0.1036],[-0.2921,-0.1592,0.0906]],"pump1":[[0.0546,-0.408,0.388],[-0.1723,-0.7358,0.1765],[-0.2479,-0.1643,0.1451],[0.1975,-0.7694,0.1347],[-0.0042,-0.7946,0.1176],[0.2899,-0.0971,0.1012],[-0.3235,-0.3072,0.1008]],"pump2":[[0.0893,-0.3824,0.3318],[0.0,-0.7039,0.1821],[0.2768,-0.1057,0.1429],[0.1696,-0.7842,0.1071]],"pump3":[[0.027,-0.4339,0.4234],[-0.3063,-0.1727,0.1733],[-0.2342,-0.7673,0.1712],[0.1982,-0.8213,0.1171]],"pump4":[[0.0631,-0.452,0.416],[-0.2613,-0.1907,0.1915],[-0.2072,-0.7763,0.1622],[0.2793,-0.0916,0.1185]],"vulcano":[[0.0,-0.3527,0.355],[0.0059,-0.7078,0.1759],[-0.3136,-0.1811,0.1138],[0.3432,-0.2521,0.1091],[-0.355,-0.3113,0.097]]};
+let PXLAST=null; /* ultimo sprite di pxObj/pxAnim: l'oggetto intero (io) si puo' togliere con il disegno (illPockets, rampMouths) */
+function pxFoot(key,x,z,w,anim){const F=PXFOOT[key];if(!F||!F.length)return false;const io={k:key,x,z,sp:PXLAST&&PXLAST.isSprite?PXLAST:null,px:1};for(const [cx,cz,r] of F)BLOCKERS.push({x:x+cx*w,z:z+cz*w,r:r*w,fdx:cx*w,px:key,io});return true;}
 function pxObj(G,key,x,z,w,shadow){if(typeof Image==='undefined')return typeof EXTPROP!=='undefined'&&EXTPROP[key]?{}:null; /* simulatore: stessi ostacoli, niente grafica */
   const o=pxObjMat(key);if(!o)return null;const sp=new THREE.Sprite(o.mat);sp.center.set(.5,.04);sp.position.set(x,0,z);sp.scale.set(w,w*o.ar,1);
-  if(o.ar===1&&!(o.mat.map.image&&o.mat.map.image.complete))(o.wait=o.wait||[]).push(sp);sp.userData.keep=1;G.add(sp);if(shadow)CONTACT.add(sp,shadow,shadow*.55,.6);return sp;}
+  if(o.ar===1&&!(o.mat.map.image&&o.mat.map.image.complete))(o.wait=o.wait||[]).push(sp);sp.userData.keep=1;G.add(sp);if(shadow)CONTACT.add(sp,shadow,shadow*.55,.6);return PXLAST=sp;}
 
 /* ---------- foresta antica: il Cuore dell'Albero e i ruscelli di linfa ---------- */
 function treeHeart(G,x,z,ry){if(pxHeart(G,x,z))return;const g=grp(G,x,z,ry);const p=P.t;const bark=p.bark,glow=glowMat(1.9,1.25,.35);
@@ -3222,7 +3229,7 @@ function sapStream(G,pts){const sm=[];for(let i=0;i<pts.length-1;i++){const [ax,
 
 /* ---------- campi vulcanici: vulcano e colate ---------- */
 function volcano(G,x,z,ry,smk){if(pxAnim(G,'vulcano',x,z,11.5,6)){const gl=glowSprite(0xff6a1f,.5,6);gl.position.set(x,5.4,z);G.add(gl);const gl2=glowSprite(0xff6a1f,.3,10);gl2.position.set(x,1.5,z+1.5);G.add(gl2);
-    const l=new THREE.PointLight(0xff6a1f,3,18,2);l.position.set(x,6,z+1);G.add(l);LAVA.push([x,z+1,1]);BLOCKERS.push({x,z,r:4.4});return true;}
+    const l=new THREE.PointLight(0xff6a1f,3,18,2);l.position.set(x,6,z+1);G.add(l);LAVA.push([x,z+1,1]);if(!pxFoot('vulcano',x,z,11.5,1))BLOCKERS.push({x,z,r:4.4});return true;}
   const g=grp(G,x,z,ry);const bas=M('basalt','none',150,1,1),rockM=sol(0x3a3430);
   const c1=add(g,new THREE.CylinderGeometry(1.6,4.6,4.2,10),bas,0,2.1,0);const c2=add(g,new THREE.CylinderGeometry(1.15,1.7,1.1,10),rockM,0,4.7,0);
   const crater=add(g,new THREE.CylinderGeometry(1.05,1.05,.1,10),lavaMat,0,5.22,0);crater.castShadow=false;
@@ -3239,7 +3246,7 @@ function lavaFlow(G,pts){const sm=[];for(let i=0;i<pts.length-1;i++){const [ax,a
   const e=pts[pts.length-1];LAVA.push([e[0],e[1]]);BLOCKERS.push({x:e[0],z:e[1],r:1.2});}
 
 /* ---------- raffineria e oleodotto ---------- */
-function refinery(G,x,z,ry,smk,n){if(pxObj(G,'refin'+(n||1),x,z,7,4.6)){const gl=glowSprite(0xff7a29,.3,2.5);gl.position.set(x,2.5,z);G.add(gl);BLOCKERS.push({x,z,r:3});return;}
+function refinery(G,x,z,ry,smk,n){if(pxObj(G,'refin'+(n||1),x,z,7,4.6)){const gl=glowSprite(0xff7a29,.3,2.5);gl.position.set(x,2.5,z);G.add(gl);if(!pxFoot('refin'+(n||1),x,z,7))BLOCKERS.push({x,z,r:3});return;}
   const g=grp(G,x,z,ry);const d=P.d,iron=d.ironS,brass=d.brass,rust=d.rust,dark=d.dark;
   sqPlinth(g,4.6,3.6,M('cobble',0,151,1,1),d.trim,.22);
   [[-1.5,-.8,1],[0,-1,1.15],[1.5,-.7,.9]].forEach(([tx,tz,s])=>{cyl(g,.85*s,.85*s,2.4*s,iron,tx,.22,tz,14);cyl(g,.88*s,.88*s,.12,brass,tx,.22+1.2*s,tz,14);sph(g,.85*s,iron,tx,.22+2.4*s,tz,14,6).scale.y=.45;});
@@ -3255,7 +3262,7 @@ function pipeline(G,pts){const brass=P.d.brass,dark=P.d.dark;for(let i=0;i<pts.l
   const v=pts[1];if(plazaPx(G,'px_valvola',v[0],v[1],0,v[0],v[1],1.5))return; /* 19 nov: giunto con la valvola PixelLab */const wheel=makeGear(.35,P.d.trim,dark);wheel.position.set(v[0],1.3,v[1]);G.add(wheel);}
 
 /* ---------- deposito minerario ---------- */
-function miningDepot(G,x,z,ry,n){if(pxObj(G,'mine'+(n||1),x,z,6.2,4.2)){const gl=glowSprite(0xffc36b,.3,2);gl.position.set(x,1,z+1);G.add(gl);BLOCKERS.push({x,z,r:2.7});return;}
+function miningDepot(G,x,z,ry,n){if(pxObj(G,'mine'+(n||1),x,z,6.2,4.2)){const gl=glowSprite(0xffc36b,.3,2);gl.position.set(x,1,z+1);G.add(gl);if(!pxFoot('mine'+(n||1),x,z,6.2))BLOCKERS.push({x,z,r:2.7});return;}
   const g=grp(G,x,z,ry);const wood=M('planks',0,154,.6,1.2),iron=P.d.ironS,dark=P.d.dark,rockM=sol(0x4a4440);
   const mound=add(g,new THREE.SphereGeometry(2.3,9,6,0,Math.PI*2,0,Math.PI/2),rockM,0,0,-.6);mound.scale.set(1.2,.9,1);
   box(g,1.5,1.5,.5,dark,0,0,1.5);const mouth=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),glowMat(1.5,.9,.4));mouth.position.set(0,.6,1.76);g.add(mouth);
@@ -3269,7 +3276,7 @@ function miningDepot(G,x,z,ry,n){if(pxObj(G,'mine'+(n||1),x,z,6.2,4.2)){const gl
   lantern(g,-1.2,1.6,0xffc36b,1.7);BLOCKERS.push({x,z,r:2.9});}
 
 /* ---------- accampamento dei sopravvissuti ---------- */
-function survivorCamp(G,x,z,ry,smk,n){if(pxObj(G,'camp'+(n||1),x,z,6,4.4)){const gl=glowSprite(0xff9a3a,.55,2.6);gl.position.set(x+.6,.6,z+1.6);G.add(gl);const l=new THREE.PointLight(0xff9a3a,1.8,10,2);l.position.set(x+.6,1,z+1.6);G.add(l);BLOCKERS.push({x,z,r:2.4});return;}
+function survivorCamp(G,x,z,ry,smk,n){if(pxObj(G,'camp'+(n||1),x,z,6,4.4)){const gl=glowSprite(0xff9a3a,.55,2.6);gl.position.set(x+.6,.6,z+1.6);G.add(gl);const l=new THREE.PointLight(0xff9a3a,1.8,10,2);l.position.set(x+.6,1,z+1.6);G.add(l);if(!pxFoot('camp'+(n||1),x,z,6))BLOCKERS.push({x,z,r:2.4});return;}
   const g=grp(G,x,z,ry);const cloth=[sol(0x8a6a4a),sol(0x6a5a3a),sol(0x7a3b2e)];
   [[-1.6,-.6,.3],[1.4,-1,-.4],[.2,1.6,2.2]].forEach(([tx,tz,r],i)=>{const t=grp(g,tx,tz,r);const tri=new THREE.Shape();tri.moveTo(-.9,0);tri.lineTo(.9,0);tri.lineTo(0,1.3);tri.lineTo(-.9,0);
     const geo=new THREE.ExtrudeGeometry(tri,{depth:1.8,bevelEnabled:false});geo.translate(0,0,-.9);const m=new THREE.Mesh(geo,cloth[i]);m.castShadow=true;m.receiveShadow=true;t.add(m);box(t,.08,1.45,.08,sol(0x3a2a1e),0,0,.95);BLOCKERS.push({x:x+(ry?-tx:tx),z:z+(ry?-tz:tz),r:1.2});});
@@ -3315,8 +3322,11 @@ function mkRamp(p,ox,oz,c){let x=ox?tsnap(p.x,TX):tsnap(c,TX),z=oz?tsnap(p.z,TZ)
     if(st<3)T.push([tx,tz,st===1?.75*LH:.25*LH]);}
   /* le tessere ai lati della rampa non devono essere altopiano (altrimenti la rampa finirebbe dentro una parete) */
   for(const st of [1,2]){const sx=x+ox*2*st,sz=z+oz*2*st;if(inPlat(sx-px,sz-pz)||inPlat(sx+2*px,sz+2*pz))return null;}
+  /* 4 dic (controllo della fisica): anche lo SBOCCO in basso deve essere libero, ai lati della tessera d'arrivo e una tessera oltre
+     (seme 19: la rampa sbucava contro il fianco di un altro altopiano e restava un varco di 0,4, chiusa a tutti) */
+  {const sx=x+ox*6,sz=z+oz*6;if(inPlat(sx-px,sz-pz)||inPlat(sx+2*px,sz+2*pz))return null;for(const w of [0,1])if(inPlat(x+ox*8+px*w,z+oz*8+pz*w))return null;}
   for(const [tx,tz,hc] of T){MG.ramps[tx+','+tz]={hc,dx:-ox,dz:-oz};MG.ramps[(-tx)+','+(-tz)]={hc,dx:ox,dz:oz};}
-  const lx=x+ox*6+px/2,lz=z+oz*6+pz/2;MG.keep.push({x:lx,z:lz,r:6},{x:-lx,z:-lz,r:6});return {x:lx,z:lz,ox,oz};}
+  const lx=x+ox*6+px/2,lz=z+oz*6+pz/2;MG.keep.push({x:lx,z:lz,r:6,ramp:1},{x:-lx,z:-lz,r:6,ramp:1});return {x:lx,z:lz,ox,oz};}
 function genMap(seed){MG.seed=seed;const R=rng(seed*7919+13);MF=1;MG.riv=['sludge','lava','water'][Math.floor(rng(seed*31+7)()*3)];
   /* Illumina (24 nov): sorteggio con un generatore a parte; con ILL.on=false non si chiama nulla e le mappe di oggi restano identiche */
   /* Eltehuan (1 dic): sorteggio 1 su 3 con lo stesso numero (Illumina sotto 1/3, Eltehuan tra 1/3 e 2/3, Valley sopra): le mappe di
@@ -3382,6 +3392,7 @@ function genMap(seed){MG.seed=seed;const R=rng(seed*7919+13);MF=1;MG.riv=['sludg
       if(EXPANSIONS.some(e=>Math.hypot(e.x-x,e.z-z)<r+6||Math.hypot(e.x+x,e.z+z)<r+6))continue;
       if(crossPts.some(([cx,cz])=>Math.hypot(cx-x,cz-z)<r+6))continue;
       if(Math.hypot(MG.mainRamp.x-x,MG.mainRamp.z-z)<r+8)continue;
+      if(MG.keep.some(k=>k.ramp&&Math.hypot(k.x-x,k.z-z)<r+7))continue; /* 4 dic: niente altopiano addosso allo sbocco di una rampa gia' fatta (seme 19: rampa chiusa dal fianco di un altro altopiano) */
       if(!MG.baseHi&&Math.abs(x-BX)<34*MS+r&&z>BASEZ-22-r)continue; /* base in pianura: niente altipiani addosso */
       let ok=true;for(let k=0;k<16&&ok;k++){const a=k/16*Math.PI*2,px=x+Math.cos(a)*(r+4),pz=z+Math.sin(a)*(r+4);if(inPlat(px,pz))ok=false;const q=x+Math.cos(a)*(r+2),w=z+Math.sin(a)*(r+2);if(wallAt(q,w))ok=false;}
       if(!ok)continue;
@@ -3455,11 +3466,11 @@ function buildMap2(G){const smk=[];const R=rng(909+MG.seed);
       const d=out+(R()<.5?.4:-.4),p1=[x+Math.cos(d)*2.6,z+Math.sin(d)*2.6],p2=[x+Math.cos(d)*8,z+Math.sin(d)*8],p3=[p2[0],p2[1]+(z>0?-1:1)*4];
       const pts=[p1,p2,p3].map(([p,q])=>[Math.max(-MAP.X,Math.min(MAP.X,p)),Math.max(-(MAP.Z-2),Math.min(MAP.Z-2,q))]);
       if(pts.every(([p,q])=>riverD(p,q)>2&&!inBase(p,q)&&!nearResource(p,q,2.5)&&lowFlat(p,q,1))&&[0,1].every(i=>{const [a,b]=pts[i],[c,d]=pts[i+1];for(let k=1;k<6;k++)if(!lowFlat(a+(c-a)*k/6,b+(d-b)*k/6,.8))return false;return true;}))both((a)=>pipeline(G,a===x?pts:pts.map(([p,q])=>[-p,-q])),x,z);}
-    else if(m.kind==='jack')both((a,b,ry)=>{if(pumpPx(G,m.n,a,b)){BLOCKERS.push({x:a,z:b,r:1.9});return;}const j=pumpjack(G,a,b,ry!==0);ENVANIM.jacks.push(j);},x,z);
+    else if(m.kind==='jack')both((a,b,ry)=>{if(pumpPx(G,m.n,a,b)){const A=typeof EXTANIM!=='undefined'&&EXTANIM['pump'+m.n];if(!(A&&pxFoot('pump'+m.n,a,b,5.2*(A.k||1),1)))BLOCKERS.push({x:a,z:b,r:1.9});return;}const j=pumpjack(G,a,b,ry!==0);ENVANIM.jacks.push(j);},x,z);
     else if(m.kind==='depot')both((a,b,ry)=>miningDepot(G,a,b,ry,m.n),x,z,out-Math.PI/2+Math.PI);
     else if(m.kind==='camp')both((a,b,ry)=>survivorCamp(G,a,b,ry,smk,m.n),x,z,R()*6);
-    else if(m.kind==='tower')both((a,b)=>{if(pxObj(G,'tower'+m.n,a,b,4.4,2.8)){const gl=glowSprite(0xffe0a0,.35,1.6);gl.position.set(a,3.6,b);G.add(gl);BLOCKERS.push({x:a,z:b,r:1.5});}},x,z);
-    else if(m.kind==='tank')both((a,b)=>{if(!pxObj(G,'tank'+m.n,a,b,4.4,3.4))wreckTank(G,a,b,R()*6);else{const sm=glowSprite(0xff7a29,.22,1.2);sm.position.set(a,1.4,b);G.add(sm);BLOCKERS.push({x:a,z:b,r:1.5});}},x,z);
+    else if(m.kind==='tower')both((a,b)=>{if(pxObj(G,'tower'+m.n,a,b,4.4,2.8)){const gl=glowSprite(0xffe0a0,.35,1.6);gl.position.set(a,3.6,b);G.add(gl);if(!pxFoot('tower'+m.n,a,b,4.4))BLOCKERS.push({x:a,z:b,r:1.5});}},x,z);
+    else if(m.kind==='tank')both((a,b)=>{if(!pxObj(G,'tank'+m.n,a,b,4.4,3.4))wreckTank(G,a,b,R()*6);else{const sm=glowSprite(0xff7a29,.22,1.2);sm.position.set(a,1.4,b);G.add(sm);if(!pxFoot('tank'+m.n,a,b,4.4))BLOCKERS.push({x:a,z:b,r:1.5});}},x,z);
     else if(m.kind==='junk')both((a,b)=>junkHeap(G,a,b,m.s,R),x,z);
     else if(m.kind==='ic'){const V=ILLOBJ[m.k][3];illPut(G,m.k,m.n,x,z);illPut(G,m.k,(m.n+1)%V,-x,-z);}} /* Illumina: l'altra meta' con la variante dopo */
   if(MG.ill)illWheel(G);
@@ -3540,7 +3551,7 @@ function eltFoot(k,n){const F=typeof ELTFOOT!=='undefined'&&ELTFOOT[k]&&ELTFOOT[
 const ELTBW={bfit:'elt_bfit',bsch:'elt_bsch',bant:'elt_bant',bmar:'elt_bmar',bbru:'elt_bbru',briv:'elt_briv'};
 function eltPut(G,key,n,x,z,w,tag){const fo=eltFoot(key,n);if(!fo)return null;const ax=x-(tag==='belt'?eltExt(key)[1]:fo.mx)*w,az=z-fo.mz*w; /* cintura: centrata sulla larghezza dell'impronta */
   const io=tag==='io'?{k:key,x,z,sp:null}:null;
-  for(const [cx,cz,r] of fo.F){const o={x:ax+cx*w,z:az+cz*w,r:r*w,elt:key};if(io)o.io=io;if(tag==='belt')o.belt=1;BLOCKERS.push(o);}
+  if(tag!=='deco')for(const [cx,cz,r] of fo.F){const o={x:ax+cx*w,z:az+cz*w,r:r*w,elt:key};if(io)o.io=io;if(tag==='belt')o.belt=1;BLOCKERS.push(o);} /* 'deco': solo disegno, niente ostacoli (trivella e pietra runica, scelta dell'utente 4 dic) */
   if(typeof Image==='undefined'||typeof EXTDECO==='undefined'||!EXTDECO[key])return io;
   const c=decoCanvas(key,n%EXTDECO[key].r.length),sp=decoSprite(G,c,ax,az,w,w*c.height/c.width);if(io)io.sp=sp;return io;}
 /* larghezza dell'impronta e suo centro (in frazioni della larghezza dello sprite) */
@@ -3587,8 +3598,8 @@ function eltBuild(G){const C=CROSS.bridges.map(c=>[c,ELT.HWS]).concat(CROSS.ford
   if(MG.eltV)for(let z=-ELT.VZ;z<=ELT.VZ;z+=2)for(let x=-ELT.VX;x<=ELT.VX;x+=2)if(eltV(2,x,z)&&Math.abs(x)<MAP.X+3&&Math.abs(z)<MAP.Z+3)BLOCKERS.push({x,z,r:1.1,pool:1,elw:1});
   for(const m of MG.marks){const {x,z}=m;
     if(m.kind==='eb'){const key=ELTBW[m.k];eltPut(G,key,0,x,z,ELT.BW*.9,'io');eltPut(G,key,0,-x,-z,ELT.BW*.9,'io');}
-    else if(m.kind==='etriv'){eltPut(G,'elt_triv',m.n,x,z,4.6,'io');eltPut(G,'elt_triv',(m.n+1)%4,-x,-z,4.6,'io');}
-    else if(m.kind==='erun'){eltPut(G,'elt_runa',m.n,x,z,2.2,'io');eltPut(G,'elt_runa',(m.n+1)%4,-x,-z,2.2,'io');}}}
+    else if(m.kind==='etriv'){eltPut(G,'elt_triv',m.n,x,z,4.6,'deco');eltPut(G,'elt_triv',(m.n+1)%4,-x,-z,4.6,'deco');}
+    else if(m.kind==='erun'){eltPut(G,'elt_runa',m.n,x,z,2.2,'deco');eltPut(G,'elt_runa',(m.n+1)%4,-x,-z,2.2,'deco');}}}
 
 /* tronco bruciato caduto sui 2 corridoi vicini al centro (blocco da rompere): disegno */
 function eltLogDraw(b){if(typeof EXTDECO==='undefined'||!EXTDECO.elt_tron)return false;const G=b.G;const c=decoCanvas('elt_tron',Math.abs(Math.round(b.pos.x))%3),w=ELT.BLKR*2.3;
@@ -4133,7 +4144,7 @@ let envG=null,envSmoke=[],mapUsed=false;
 function newMap(seed){if(envG){scene.remove(envG);envG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.name==='softEdges'&&o.material.map)o.material.map.dispose();});}
   MF=1;BLOCKERS.length=0;LAVA.length=0;MAP2.spin.length=0;MAP2.flick.length=0;MAP2.anim.length=0;for(const k in PXIMG)PXIMG[k].tex.length=0;ENV.spin.length=0;ENVANIM.jacks.length=0;
   genMap(seed==null?1+Math.floor(Math.random()*1e6):seed);genTiles();
-  envG=new THREE.Group();envG.userData.tag='env';scene.add(envG);envSmoke=buildEnvironment(envG);if(GRIDOK)freeBridges();else MAPCHK=true;try{illFloor(envG);}catch(e){console.warn('pavimento Illumina',e);}try{eltFloor(envG);}catch(e){console.warn('terreno Eltehuan',e);}ENV.spin.forEach(([o])=>animate(o));ENVANIM.jacks.forEach(j=>animate(j.beam));bakeGroup(envG);mapUsed=false;}
+  envG=new THREE.Group();envG.userData.tag='env';scene.add(envG);envSmoke=buildEnvironment(envG);if(GRIDOK)freeBridges();else MAPCHK=true;closeGaps();try{illFloor(envG);}catch(e){console.warn('pavimento Illumina',e);}try{eltFloor(envG);}catch(e){console.warn('terreno Eltehuan',e);}ENV.spin.forEach(([o])=>animate(o));ENVANIM.jacks.forEach(j=>animate(j.beam));bakeGroup(envG);mapUsed=false;}
 newMap();buildAtmosphere(scene);
 /* specchia il mondo gia' costruito e tutti i dati di posizione che ne dipendono */
 /* 11 novembre (scelta dell'utente: "solo dove chiude"): a volte un ostacolo-decorazione finisce all'imbocco di un ponte e il varco
@@ -4150,7 +4161,7 @@ var GRIDOK,MAPCHK=false;let FREED=[];
    una sacca contro un altro ostacolo o la scogliera: si toglie l'oggetto intero (ostacoli e disegno), uno alla volta, al massimo 4.
    Le sacche che non toccano oggetti di citta' (scogliere del bordo, rocce) restano come sulla mappa di oggi. Nessun numero casuale.
    Misura (tools/illumina/sacche.js, 40 mappe): senza questa prova 3 mappe su 40 avevano una sacca di 4-56 caselle vicino agli oggetti. */
-function illPockets(check){let any=false;for(let it=0;it<4;it++){rebuildGrid();const MR=MG.mainRamp||{x:0,z:BASEZ-19};let st=gidx(MR.x,MR.z);if(st<0)return any;if(grid[st])st=nearestFree(st);if(st<0)return any;
+function illPockets(check){let any=false;for(let it=0;it<(MG.ill||MG.elt?4:8);it++){rebuildGrid();const MR=MG.mainRamp||{x:0,z:BASEZ-19};let st=gidx(MR.x,MR.z);if(st<0)return any;if(grid[st])st=nearestFree(st);if(st<0)return any;
     const seen=new Uint8Array(GW*GH),Q=[st];seen[st]=1;const nb=[[1,0],[-1,0],[0,1],[0,-1]];
     while(Q.length){const k=Q.pop(),i=k%GW,j=(k/GW)|0;for(const [a,b] of nb){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;const q=jj*GW+ii;if(seen[q]||grid[q])continue;seen[q]=1;Q.push(q);}}
     const cs=new Uint8Array(GW*GH);let worst=null,wn=0;
@@ -4171,6 +4182,46 @@ function illMouths(check){let any=false;
     if(Math.abs(o.x-cx)-o.r>=2||Math.abs(o.z-cz)-o.r>=4)continue;any=true;if(check)return true;
     BLOCKERS.splice(i,1);if(o.sp&&o.sp.parent)o.sp.parent.remove(o.sp);FREED.push({x:o.x,z:o.z,r:o.r,cx,bocca:1});}
   return any;}
+/* RAMPE (4 dic, controllo della fisica, scelta dell'utente): le decorazioni-ostacolo (deco: cartelli, rocce...) sulla rampa o subito
+   sopra/sotto la stringevano sotto la larghezza delle unita' grandi (seme 14: un cartello in cima, varco 0,9). Si tolgono tutte le deco
+   a meno di 1,5 (oltre il loro raggio) dall'asse di ogni tessera-rampa, da 4 prima a 4 dopo lungo la discesa. Niente R() ne' Math.random. */
+/* SACCHE PER LE UNITA' GRANDI (4 dic): con l'impronta vera dei grandi oggetti della Valley (PXFOOT) un oggetto puo' chiudere, contro una
+   scogliera, il fiume o un altro ostacolo, un passaggio largo abbastanza per le piccole ma non per le grandi (seme 4: mostro e un lato del
+   blocco irraggiungibili dalle grandi). Come illPockets ma sulla griglia delle grandi (gridB75): zona libera di almeno 16 unita' quadre che
+   nessuna grande raggiunge e che tocca un oggetto PXFOOT: si toglie l'oggetto intero (cerchi e disegno), al massimo 6. Niente R(). */
+function pxPocketsBig(check){let any=false;for(let it=0;it<6;it++){rebuildGrid();gridB=gridB75;gridB.dirty=true;buildGridB();const MR=MG.mainRamp||{x:0,z:BASEZ-19};
+    let st=bidx(MR.x,MR.z);if(st<0)return any;if(gridB[st])st=nearestFreeB(st,20);if(st<0)return any;
+    const seen=new Uint8Array(FW*FH),Q=[st];seen[st]=1;const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    while(Q.length){const k=Q.pop(),i=k%FW,j=(k/FW)|0;for(const [a,b] of nb){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=FW||jj>=FH)continue;const q=jj*FW+ii;if(seen[q]||gridB[q])continue;seen[q]=1;Q.push(q);}}
+    const cs=new Uint8Array(FW*FH);let worst=null,wn=0;
+    for(let k=0;k<FW*FH;k++){if(gridB[k]||seen[k]||cs[k])continue;const C=[k],cells=[];cs[k]=1;
+      while(C.length){const q=C.pop();cells.push(q);const i=q%FW,j=(q/FW)|0;for(const [a,b] of nb){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=FW||jj>=FH)continue;const r=jj*FW+ii;if(cs[r]||gridB[r]||seen[r])continue;cs[r]=1;C.push(r);}}
+      if(cells.length<64)continue;const cnt=new Map();
+      for(let h=0;h<cells.length;h+=2){const q=cells[h],x=GOX+(q%FW+.5)*.5,z=GOZ+(((q/FW)|0)+.5)*.5;for(const o of BLOCKERS)if(o.io&&o.io.px&&Math.hypot(o.x-x,o.z-z)<o.r+1.6)cnt.set(o.io,(cnt.get(o.io)||0)+1);}
+      for(const [io,c] of cnt)if(c>wn){wn=c;worst=io;}}
+    if(!worst)return any;any=true;if(check)return true;
+    for(let i=BLOCKERS.length-1;i>=0;i--)if(BLOCKERS[i].io===worst)BLOCKERS.splice(i,1);if(worst.sp&&worst.sp.parent)worst.sp.parent.remove(worst.sp);FREED.push({px:worst.k,x:worst.x,z:worst.z,grandi:1});}
+  return any;}
+function rampMouths(check){let any=false;const RT=tiles.filter(t=>t.rp);if(!RT.length)return false;
+  for(let i=BLOCKERS.length-1;i>=0;i--){const o=BLOCKERS[i];if(!o.deco&&!(o.io&&o.io.px))continue;let hit=false;
+    for(const t of RT){const dx=t.rp.dx,dz=t.rp.dz,n=Math.hypot(dx,dz)||1,ux=dx/n,uz=dz/n;const px=o.x-t.x,pz=o.z-t.z;const a=Math.max(-4,Math.min(4,px*ux+pz*uz));
+      if(Math.hypot(px-a*ux,pz-a*uz)<o.r+1.5){hit=true;break;}}
+    if(!hit)continue;any=true;if(check)return true;
+    if(o.io&&o.io.px){const io=o.io;for(let j=BLOCKERS.length-1;j>=0;j--)if(BLOCKERS[j].io===io)BLOCKERS.splice(j,1);if(io.sp&&io.sp.parent)io.sp.parent.remove(io.sp);FREED.push({px:io.k,x:io.x,z:io.z,rampa:1});i=Math.min(i,BLOCKERS.length);continue;} /* oggetto grande intero */
+    BLOCKERS.splice(i,1);if(o.sp&&o.sp.parent)o.sp.parent.remove(o.sp);FREED.push({x:o.x,z:o.z,r:o.r,rampa:1});}
+  return any;}
+/* MICRO-TRAPPOLE (4 dic, scelta dell'utente, punto A): due ostacoli fermi con tra i bordi un varco piu' stretto di un'unita' piccola
+   (0,6 x 0,48 x 2 = 0,58): un'unita' spinta li' restava incastrata (Fuciliere fermo 73 s, Valley; un altro per sempre nelle prove dei comandi).
+   Il varco si chiude con un cerchio piccolo in mezzo (sotto i disegni delle due cose, che li' si toccano gia'). fdx: con lo specchio segue
+   i due cerchi (oggetti che non si capovolgono). Niente R() ne' Math.random; si rifa' a ogni mappa nuova (dopo freeBridges). */
+function closeGaps(){const B=BLOCKERS.slice();const add=[];const ter=o=>o.river||o.pool||o.illw||o.belt;
+  for(let i=0;i<B.length;i++){const a=B[i];for(let j=i+1;j<B.length;j++){const b=B[j];if(Math.abs(a.x-b.x)>a.r+b.r+1.7||Math.abs(a.z-b.z)>a.r+b.r+1.7)continue;if(ter(a)&&ter(b))continue;
+    const d=Math.hypot(a.x-b.x,a.z-b.z),g=d-a.r-b.r,m=Math.min(a.r,b.r);if(d<1e-3||g<=-m*.6||g>=(a.io&&a.io===b.io&&a.io.px?1.6:.58))continue; /* stesso oggetto grande (PXFOOT): niente rientranze dove un'unita' grande si infila (1,6) */
+    /* cerchio GROSSO nel punto di contatto (anche quando i due cerchi si toccano o si sovrappongono poco): riempie la "V" tra i due bordi,
+       dove un'unita' spinta si incastrava anche a varco chiuso (prova 7 dopo le correzioni: Balestriere fermo 398 s, Raccattarottami 310 s) */
+    const t=(a.r+g/2)/d,fa=a.fdx||0,fb=b.fdx||0;
+    add.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,r:Math.max(g/2+.06,Math.min(m*.85,1.2)),gap:1,fdx:fa+(fb-fa)*t});}}
+  for(const o of add)BLOCKERS.push(o);return add.length;}
 function freeBridges(check){FREED=[];let closed=false;const keepB=BLKS.splice(0),keepD=blds.splice(0);
   const pass=(cx,rz)=>{rebuildGrid();gridB=gridB75;const p=findPathB(cx,rz-7,cx,rz+7);if(!p)return false;let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z);return L<=30;};
   /* Illumina: si provano anche le 2 brecce della cittadella (stessa forma di un ponte: si attraversa lungo z) */
@@ -4178,13 +4229,17 @@ function freeBridges(check){FREED=[];let closed=false;const keepB=BLKS.splice(0)
   try{for(const [cx,rz] of PTS){let n=0;while(!pass(cx,rz)&&n<6){closed=true;if(check)break;let best=-1,bd=1e9;
       BLOCKERS.forEach((o,i)=>{if(!o.deco)return;const dx=Math.abs(o.x-cx),dz=Math.abs(o.z-rz);if(dx>=4.5||dz>=8)return;const d=dx+dz*.25;if(d<bd){bd=d;best=i;}});
       if(best<0)break;const o=BLOCKERS.splice(best,1)[0];if(o.sp&&o.sp.parent)o.sp.parent.remove(o.sp);FREED.push({x:o.x,z:o.z,r:o.r,cx});n++;}}
-    if((MG.ill||MG.elt)&&illPockets(check))closed=true; /* Eltehuan: boschi sparsi, trivelle e pietre che chiudono una sacca */
-    if(MG.ill&&illMouths(check))closed=true;}
+    if(illPockets(check))closed=true; /* 4 dic: anche nella Valley (oggetti grandi con l'impronta vera, PXFOOT) */
+    if(pxPocketsBig(check))closed=true; /* Eltehuan: boschi sparsi, trivelle e pietre che chiudono una sacca */
+    if(MG.ill&&illMouths(check))closed=true;
+    if(rampMouths(check))closed=true;}
   finally{BLKS.push(...keepB);blds.push(...keepD);rebuildGrid();}return closed;}
 function setMirror(m){if(m===MF)return;MF=m;envG.scale.x=m;envG.updateMatrixWorld(true);
   for(const k in heightMap)delete heightMap[k];for(const k in tileIdx)delete tileIdx[k];
   for(const t of tiles){t.x=-t.x;if(t.rp)t.rp.dx=-t.rp.dx;heightMap[t.x+','+t.z]=t.h;tileIdx[t.x+','+t.z]=t;}TERRSTAMP++;
-  BLOCKERS.forEach(b=>{b.x=-b.x;if(b.fdx)b.x+=2*b.fdx;if(b.pos)b.pos.x=-b.pos.x;}); /* fdx (Illumina): impronta di un disegno che con lo specchio non si capovolge */LAVA.forEach(L=>L[0]=-L[0]);envSmoke.forEach(s=>s.pos.x=-s.pos.x);}
+  BLOCKERS.forEach(b=>{b.x=-b.x;if(b.fdx)b.x+=2*b.fdx;if(b.pos)b.pos.x=-b.pos.x;});
+  /* 4 dic: i cerchi dei disegni che non si capovolgono (fdx) cambiano distanza dagli altri: le micro-trappole si richiudono dopo lo specchio */
+  for(let i=BLOCKERS.length-1;i>=0;i--)if(BLOCKERS[i].gap)BLOCKERS.splice(i,1);closeGaps(); /* fdx (Illumina): impronta di un disegno che con lo specchio non si capovolge */LAVA.forEach(L=>L[0]=-L[0]);envSmoke.forEach(s=>s.pos.x=-s.pos.x);}
 function rollLayout(){const L=picks.layout;setMirror(L?L.mf:(Math.random()<.5?1:-1));SIDE=L?L.side:(Math.random()<.5?1:-1);OX=L?OXS[L.ox]:OXS[Math.floor(Math.random()*3)];buildSpots();}
 
 /* braci e lucciole */
@@ -4220,7 +4275,7 @@ function uScale(T){return (T.big?3.9:T.worker?2.35:2.6)*(T.sz||1)*(T.pxk||1);}
 /* GIROCOTTERO, passo 2 (21 nov, solo grafica): un'unita' volante si disegna FLYH piu' in alto, con l'ombra a terra staccata.
    Nel simulatore e nelle regole non cambia niente (gittate, tempi dei colpi e urti restano sul terreno). */
 const FLYH=2.2;function flyLift(e){return e&&!e.isB&&e.T&&e.T.fly?FLYH:e&&e.flyH||0;} /* e.flyH: pipistrello di Illumina, solo grafica (ui.js syncUnit) */
-function uRad(T){return T.big?1.25:T.worker?.42:.48;}
+function uRad(T){return T.ur||(T.big?1.25:T.worker?.42:.48);} /* T.ur: corpo scelto a mano (Durktan, 4 dic) */
 
 /* ---------- stato ---------- */
 let teams=[],units=[],blds=[],nodes=[],projectiles=[],fx=[],markers=[];
@@ -4279,7 +4334,7 @@ function terrMask(){if(tmStamp===TERRSTAMP)return;tmStamp=TERRSTAMP;const Hc=CEL
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i,h=Hc[k];let b=h>=99?1:0;
     for(let dj=-1;dj<=1&&!b;dj++)for(let di=-1;di<=1&&!b;di++){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const hn=Hc[nj*GW+ni];if(hn<99&&h-hn>.6)b=1;}
     TMASK[k]=b;}}
-function rebuildGrid(){terrMask();gridB75.dirty=gridB45.dirty=true;grid.set(TMASK);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GOX+i+.5,z=GOZ+j+.5;if(Math.abs(x)>MAP.X||Math.abs(z)>MAP.Z)grid[j*GW+i]=1;}
+let GRIDV=0;function rebuildGrid(){GRIDV++;terrMask();gridB75.dirty=gridB45.dirty=true;grid.set(TMASK);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GOX+i+.5,z=GOZ+j+.5;if(Math.abs(x)>MAP.X||Math.abs(z)>MAP.Z)grid[j*GW+i]=1;}
   for(const b of blockList()){if(b.dead)continue;const r=(b.cr||b.r)+.25;const bp=b.pos||{x:b.x,z:b.z};b.pos=b.pos||{x:b.x,z:b.z};for(let j=Math.floor(b.pos.z-r-GOZ);j<=Math.ceil(b.pos.z+r-GOZ);j++)for(let i=Math.floor(b.pos.x-r-GOX);i<=Math.ceil(b.pos.x+r-GOX);i++){if(i<0||j<0||i>=GW||j>=GH)continue;const x=GOX+i+.5,z=GOZ+j+.5;if((x-b.pos.x)**2+(z-b.pos.z)**2<=r*r)grid[j*GW+i]=1;}
     const kc=gidx(b.pos.x,b.pos.z);if(kc>=0)grid[kc]=1;}
   /* 31 ottobre: anche le bancarelle del mercato entrano nella mappa dei percorsi (prima le unita' ci passavano attraverso e restavano spinte contro) */
@@ -4291,6 +4346,29 @@ function rebuildGrid(){terrMask();gridB75.dirty=gridB45.dirty=true;grid.set(TMAS
   const inflate=(px,pz,r)=>{for(let j=Math.floor(pz-r-GOZ);j<=Math.ceil(pz+r-GOZ);j++)for(let i=Math.floor(px-r-GOX);i<=Math.ceil(px+r-GOX);i++){if(i<0||j<0||i>=GW||j>=GH)continue;const x=GOX+i+.5,z=GOZ+j+.5;if((x-px)**2+(z-pz)**2<=r*r)gridF[j*GW+i]=1;}const kc=gidx(px,pz);if(kc>=0)gridF[kc]=1;};
   for(const b of blockList()){if(b.dead)continue;inflate(b.pos.x,b.pos.z,(b.cr||b.r)+.85);}
   if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)inflate(p.x,p.z,p.r+.75);}
+/* STRADA COL CORPO VERO (5 dic, scelta dell'utente "opzione 1" dopo il controllo della fisica del 4 dic): controllo fine dei tratti
+   in linea retta (raddrizzamento della strada) delle unita' piccole. La griglia da 1 segna una casella se il centro sta entro r + 0,25
+   dall'ostacolo e lineClear guardava un punto ogni 0,5: una linea poteva sfiorare due rocce unite (o i cerchi del fiume) piu' vicino del
+   corpo (gli ostacoli spingono a r + ur*0,6 = r + 0,29) e l'unita' restava premuta contro, ferma nella "V" tra i due cerchi.
+   Qui, oltre al controllo di prima, ogni punto della linea (uno ogni 0,1) deve stare a r + 0,3 da ostacoli, blocchi ed edifici e a r + 0,25 dalle bancarelle
+   (che spingono a r + ur*0,5), misurato col cerchio vero: la griglia fine da 0,25 (prima prova) sbagliava fino a 0,18 col centro della
+   casella e in Valley lasciava ancora le unita' contro le "V" del fiume. La ricerca A* resta quella di prima. */
+const SBH=new Int32Array(GW*GH);let SBN=new Int32Array(4096),SBO=new Float32Array(4096*3),SBC=0,gridSV=-1; /* per ogni casella da 1: elenco dei cerchi che la toccano */
+function buildGridS(){gridSV=GRIDV;SBH.fill(-1);SBC=0;
+  const add=(px,pz,r)=>{const i0=Math.max(0,Math.floor(px-r-GOX)),i1=Math.min(GW-1,Math.floor(px+r-GOX)),j0=Math.max(0,Math.floor(pz-r-GOZ)),j1=Math.min(GH-1,Math.floor(pz+r-GOZ));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*GW+i; /* ogni nodo e' una copia del cerchio, in catena per casella */
+      if(SBC+1>SBN.length){const n=SBN.length*2,N2=new Int32Array(n),O2=new Float32Array(n*3);N2.set(SBN);O2.set(SBO);SBN=N2;SBO=O2;}
+      const q=SBC++;SBO[q*3]=px;SBO[q*3+1]=pz;SBO[q*3+2]=r*r;SBN[q]=SBH[k];SBH[k]=q;}};
+  for(const b of blockList()){if(b.dead)continue;const bp=b.pos||b;add(bp.x,bp.z,(b.cr||b.r)+.3);}
+  if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)add(p.x,p.z,p.r+.25);}
+/* tratto in linea retta libero per il corpo? Prima il controllo di sempre (lineClear, griglia da 1: terreno, bordo; scarta subito le linee
+   chiuse, cosi' costa poco), poi i cerchi veri. Nel primo 0,35 l'unita' che tocca un ostacolo sta gia' nella fascia r + 0,29: li' un punto
+   e' chiuso solo se entra PIU' A FONDO di dove parte (la linea che si allontana o scivola lungo l'ostacolo va bene; quella che punta nella
+   "V" tra due ostacoli che si toccano no: in prova, unita' ferme 11-24 s con la gola della V entro lo 0,35). */
+function lineClearS(ax,az,bx,bz){if(!lineClear(ax,az,bx,bz))return false;if(gridSV!==GRIDV)buildGridS();const d=Math.hypot(bx-ax,bz-az);const n=Math.ceil(d/.1);
+  for(let k=1;k<n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t,i=Math.floor(x-GOX),j=Math.floor(z-GOZ);if(i<0||j<0||i>=GW||j>=GH)return false;const near=d*t<.35;
+    for(let q=SBH[j*GW+i];q>=0;q=SBN[q]){const ox=SBO[q*3],oz=SBO[q*3+1],d2=(x-ox)**2+(z-oz)**2;if(d2>=SBO[q*3+2])continue;
+      if(!near||d2<(ax-ox)**2+(az-oz)**2-.01)return false;}}return true;}
 function lineClear(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az);const n=Math.ceil(d/.5);for(let k=1;k<n;k++){const t=k/n;if(blockedAt(ax+(bx-ax)*t,az+(bz-az)*t))return false;}return true;}
 /* casella libera piu' vicina; prima si cercano quelle alla stessa quota del punto (altrimenti un edificio sul ciglio di un
    altopiano manderebbe le unita' sotto la scogliera, da dove non lo vedono) */
@@ -4312,7 +4390,7 @@ function findPath(sx,sz,tx,tz,rt){let s=gidx(sx,sz),t=gidx(tx,tz);if(s<0||t<0)re
     if(best<0)return null;const ex={x:GOX+best%GW+.5,z:GOZ+((best/GW)|0)+.5};const rest=findPath(ex.x,ex.z,tx,tz,1);return rest?[ex].concat(rest):null;}
   const pts=[];for(let k=t;k!==-1;k=came[k])pts.push(k);pts.reverse();
   const w=pts.map(k=>({x:GOX+k%GW+.5,z:GOZ+((k/GW)|0)+.5}));if(!blockedAt(tx,tz))w[w.length-1]={x:tx,z:tz};
-  const out=[];let cx=sx,cz=sz,i=0;while(i<w.length){let j=Math.min(w.length-1,i+40);while(j>i&&!lineClear(cx,cz,w[j].x,w[j].z))j--;out.push(w[j]);cx=w[j].x;cz=w[j].z;i=j+1;}
+  const out=[];let cx=sx,cz=sz,i=0;while(i<w.length){let j=Math.min(w.length-1,i+40);while(j>i&&!lineClearS(cx,cz,w[j].x,w[j].z))j--;out.push(w[j]);cx=w[j].x;cz=w[j].z;i=j+1;}
   return out;}
 /* GRIGLIA FINE DELLE UNITA' GRANDI (11 novembre, ramo fudo-strade): caselle da 0,5 con l'ingombro VERO del corpo
    (gli ostacoli spingono via a r + ur*0,6 = r + 0,75; tutte le unita' grandi hanno ur 1,25).
@@ -4360,7 +4438,7 @@ function pathFor(u,x,z){if(u.T&&u.T.fly)return [{x,z}]; /* GIROCOTTERO (regola 1
     const st=[{x:u.pos.x,z:u.pos.z}];st.pEnd=1;return st;
     /* nessuna strada col corpo esatto: la fisica lascia passare varchi appena piu' stretti, quindi resta la strada normale
        (provato "fermarsi al punto piu' vicino": ordini falliti 12 -> 50, semi 5 e 23, dove con la strada normale arrivavano) */}
-  return lineClear(u.pos.x,u.pos.z,x,z)?[{x,z}]:(findPath(u.pos.x,u.pos.z,x,z)||[{x,z}]);}
+  return lineClearS(u.pos.x,u.pos.z,x,z)?[{x,z}]:(findPath(u.pos.x,u.pos.z,x,z)||[{x,z}]);}
 /* SBLOCCO AUTOMATICO (31 ottobre, richiesta dell'utente): se un'unita' cammina ma in 1,5 s si sposta meno di 0,3, fa un passo di lato
    (alternando destra e sinistra) e ricalcola la strada da li'; dopo circa 9 s bloccata, un ordine di solo movimento viene annullato */
 /* UNITA' GRANDI INCASTRATE (3 novembre): Fudo, Custode, Magminator possono trovarsi in un varco piu' stretto di loro e la strada le spinge ancora dentro.
@@ -4453,6 +4531,18 @@ function goTo(u,x,z,dt){const dist=Math.hypot(x-u.pos.x,z-u.pos.z);if(dist<.05)r
 function d2(a,b){return Math.hypot(a.pos.x-b.pos.x,a.pos.z-b.pos.z);}
 function edgeDist(u,e){return d2(u,e)-(e.isB?(e.cr||e.r):e.isN?e.r:0);}
 function approach(e,u,extra){const d=Math.max(.01,d2(u,e));const k=((e.cr||e.r)+(extra||.6))/d;return{x:e.pos.x+(u.pos.x-e.pos.x)*k,z:e.pos.z+(u.pos.z-e.pos.z)*k};}
+/* PUNTO D'ATTACCO NELL'ACQUA (4 dic, scelta dell'utente "opzione C"): il punto davanti a un edificio, blocco o mostro sta sulla linea verso l'unita'.
+   Per un blocco sul ponte attaccato di sbieco quel punto cadeva nel fiume (o, in Eltehuan, in una sacca chiusa): nessuna strada, l'unita' andava dritta e restava ferma.
+   Se il punto e' su una casella chiusa, o (unita' piccole) non ha strada, si sceglie sullo stesso cerchio il punto libero e raggiungibile piu' vicino all'unita'.
+   La scelta si ricorda per 3 s (p:1 punto nuovo, p:0 punto di sempre buono, p:-1 nessun punto migliore). Unita' grandi: solo il caso della casella chiusa. */
+function atkSpot(e,u,extra){const a=approach(e,u,extra);const k=gidx(a.x,a.z),free=k>=0&&!grid[k];
+  const c=u.atkSp;if(c&&c.e===e&&c.ex===extra&&now<c.t){if(c.p===1)return c;if(c.p===-1||free)return a;}
+  const big=u.ur>=1&&!(u.T&&u.T.fly);
+  if(free&&(big||findPath(u.pos.x,u.pos.z,a.x,a.z))){u.atkSp={e,ex:extra,t:now+3,p:0};return a;}
+  const R0=(e.cr||e.r)+(extra||.6),L=[];for(let i=0;i<24;i++){const an=i/24*6.2832,x=e.pos.x+Math.cos(an)*R0,z=e.pos.z+Math.sin(an)*R0,kk=gidx(x,z);if(kk<0||grid[kk])continue;L.push({x,z,d:Math.hypot(x-u.pos.x,z-u.pos.z)});}
+  L.sort((p,q)=>p.d-q.d);
+  for(const q of L.slice(0,6)){if(big?findPathB(u.pos.x,u.pos.z,q.x,q.z):findPath(u.pos.x,u.pos.z,q.x,q.z)){u.atkSp={x:q.x,z:q.z,e,ex:extra,t:now+3,p:1};return u.atkSp;}}
+  u.atkSp={e,ex:extra,t:now+3,p:-1};return a;}
 
 /* ---------- entita' ---------- */
 const ringGeo=new THREE.RingGeometry(.62,.78,28);
@@ -4523,7 +4613,7 @@ function airSafe(src,v){return !!(v.T&&(v.T.fly||v.air)&&!v.isB)&&!canAir(src);}
 /* PIPISTRELLO DI ILLUMINA (25 nov): vola solo a tratti (u.air), quindi chi lo combatte corpo a corpo non perde bersaglio e ordine quando si alza:
    lo aspetta e lo colpisce quando si posa. Bersaglio e ordine si annullano solo per i volanti sempre in aria (T.fly). */
 function airSafeT(src,v){return !!(v.T&&v.T.fly&&!v.isB)&&!canAir(src);}
-function rangeTo(u,t){return reach(u)+(t.isB?t.r:0)+(t.T&&t.T.big&&!t.isB?.5:0)+(t.mon?t.T.mr:0);}
+function rangeTo(u,t){return reach(u)+(t.isB?t.r:0)+(t.T&&!t.isB&&(t.T.big||t.ur>=1)?.5:0)+(t.mon?t.T.mr:0);}
 /* gruppo misto: corpo a corpo davanti, tiratori dietro, rispetto alla direzione di marcia. Le unita' grandi tengono i posti adatti a loro (formationSpots) */
 function roleSpots(list,spots,px,pz){if(!list.some(u=>isShooter(u.T))||list.every(u=>isShooter(u.T)))return spots;
   let cx=0,cz=0;list.forEach(u=>{cx+=u.pos.x;cz+=u.pos.z;});cx/=list.length;cz/=list.length;let dx=px-cx,dz=pz-cz;const dl=Math.hypot(dx,dz);if(dl<.5)return spots;dx/=dl;dz/=dl;
@@ -4770,7 +4860,17 @@ function killBuilding(b,src){if(b.dead)return;b.dead=true;sndCrash(b);selection.
 
 /* ---------- lavoratori ---------- */
 function nodeKind(team){return RACES[teams[team].race].node;}
-function findNode(team,near,avoid){const k=nodeKind(team);let best=null,bd=Infinity;for(const n of nodes){if(n.kind!==k||n.amt<1||n===avoid)continue;let d=Math.hypot(n.pos.x-near.x,n.pos.z-near.z);
+/* GIACIMENTI RAGGIUNGIBILI (4 dic, scelta dell'utente, punto C): i lavoratori sceglievano il giacimento piu' vicino in linea d'aria anche
+   oltre il fiume coi ponti chiusi, e restavano sulla riva a ricalcolare la strada (fino a 4427 ricerche a vuoto in una partita).
+   Zone collegate della griglia (rifatte solo quando la griglia cambia); un giacimento va bene se una casella entro r+1,5 sta nella zona del lavoratore. */
+const NLAB=new Int32Array(GW*GH);let nlabV=-1;
+function nodeLab(){if(nlabV===GRIDV)return NLAB;nlabV=GRIDV;NLAB.fill(-1);let id=0;
+  for(let k=0;k<GW*GH;k++){if(grid[k]||NLAB[k]>=0)continue;NLAB[k]=id;const Q=[k];for(let h=0;h<Q.length;h++){const c=Q[h],ci=c%GW,cj=(c/GW)|0;for(const [di,dj] of NB){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(grid[n]||NLAB[n]>=0)continue;if(di&&dj&&(grid[cj*GW+ni]||grid[nj*GW+ci]))continue;NLAB[n]=id;Q.push(n);}}id++;}return NLAB;}
+function nodeReach(n,lab){const L=nodeLab(),R=Math.ceil((n.r||1)+1.5);for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){if(di*di+dj*dj>R*R)continue;const k=gidx(n.pos.x+di,n.pos.z+dj);if(k>=0&&L[k]===lab)return true;}return false;}
+function findNode(team,near,avoid){const k=nodeKind(team);let best=null,bd=Infinity;
+  let k0=gidx(near.x,near.z);if(k0>=0&&grid[k0])k0=nearestFree(k0);const lab=k0>=0?nodeLab()[k0]:-1;
+  for(const n of nodes){if(n.kind!==k||n.amt<1||n===avoid)continue;let d=Math.hypot(n.pos.x-near.x,n.pos.z-near.z);
+    if(lab>=0&&!nodeReach(n,lab))continue;
   const crowd=units.filter(u=>u.order&&u.order.node===n&&!u.dead).length;d+=n.wreck||crowd<2?crowd*1.6:3.2+(crowd-1)*7;if(d<bd){bd=d;best=n;}}return best;}
 function nearestDrop(team,p){let best=null,bd=Infinity;for(const b of blds){if(b.dead||!b.built||b.team!==team||!b.T.drop)continue;const d=Math.hypot(b.pos.x-p.x,b.pos.z-p.z)-b.r;if(d<bd){bd=d;best=b;}}return best;}
 function autoGather(u,near){const n=findNode(u.team,near||u.pos);if(n){u.order={kind:u.carry?'return':'gather',node:n};}else if(u.carry)u.order={kind:'return',node:null};else u.order=null;}
@@ -4847,7 +4947,23 @@ function placeOK(key,x,z){const r=BT[key].r;if(Math.abs(x)>MAP.X-r-.5||Math.abs(
   for(const n of nodes){if(Math.hypot(n.pos.x-x,n.pos.z-z)<r+n.r+.8)return false;}if(blocked(x,z,r+.3))return false;
   /* 19 novembre: niente edifici a ridosso delle bancarelle della piazza (ingombro vero cr + 1,2): prima un edificio poteva chiudere,
      con la base e una bancarella, una sacca piu' stretta di un'unita' (Granchio fermo 151 s dietro la Coral Citadel, seme 888). */
-  if(typeof PLAZAOBS!=='undefined'){const cr=BT[key].cr||r;for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<cr+p.r+1.2)return false;}if(!flatAt(x,z,r+.6))return false;return true;}
+  if(typeof PLAZAOBS!=='undefined'){const cr=BT[key].cr||r;for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<cr+p.r+1.2)return false;}if(!flatAt(x,z,r+.6))return false;if(placePocket(key,x,z))return false;return true;}
+/* SACCHE TRA EDIFICI (4 dic, scelta dell'utente, punto B): un edificio nuovo non deve chiudere, con gli altri edifici, ostacoli o terreno,
+   uno spazio dove un'unita' piccola sta ma da cui non esce (Fuciliere chiuso 349 s tra due Caserme e un Pozzo; Gazza il 26 nov).
+   Finestra intorno al posto, caselle da 0,25 libere per il corpo di un'unita' piccola (ingombro vero cr + 0,29); si riempie dal bordo:
+   se resta una zona libera vicino all'edificio nuovo che non si raggiunge dal bordo, il posto non va bene. */
+function placePocket(key,x,z){const T=BT[key],cr=T.cr||T.r,R=cr+4.5,h=.25,N=Math.ceil(2*R/h),x0=x-R,z0=z-R,U=.29;
+  const C=[[x,z,cr]];for(const b of blds)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+(b.cr||b.r)+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
+  for(const o of BLOCKERS){const p=o.pos||o;if(Math.hypot(p.x-x,p.z-z)<R+o.r+1)C.push([p.x,p.z,o.r]);}
+  for(const b of BLKS)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+b.r+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
+  if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<R+p.r+1)C.push([p.x,p.z,p.r]);
+  if(C.length<2)return false;
+  const fill=(skip)=>{const F=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const px=x0+(i+.5)*h,pz=z0+(j+.5)*h,k=gidx(px,pz);if(k<0||TMASK[k])continue;let ok=true;for(let c=skip?1:0;c<C.length;c++){const q=C[c];if((px-q[0])**2+(pz-q[1])**2<(q[2]+U)**2){ok=false;break;}}if(ok)F[j*N+i]=1;}
+    const S=new Uint8Array(N*N),Q=[];for(let i=0;i<N;i++)for(const k of [i,(N-1)*N+i,i*N,i*N+N-1])if(F[k]&&!S[k]){S[k]=1;Q.push(k);}
+    for(let q=0;q<Q.length;q++){const k=Q[q],i=k%N,j=(k/N)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=N||jj>=N)continue;const n=jj*N+ii;if(F[n]&&!S[n]){S[n]=1;Q.push(n);}}}return [F,S];};
+  const [F1,S1]=fill(false),[,S0]=fill(true);
+  /* solo le sacche NUOVE: caselle libere col nuovo edificio, raggiunte senza e non piu' raggiunte con */
+  for(let k=0;k<N*N;k++)if(F1[k]&&!S1[k]&&S0[k])return true;return false;}
 function buildBlock(tm,key){const T=BT[key];if(T.lvl>tm.level)return LTf('Serve il livello {0}',T.lvl);if(!afford(tm,T.cost))return LT('Risorse insufficienti');return null;}
 /* posa di un edificio dal pannello: da soli come prima; insieme si controlla qui e si manda l'ordine (l'esito vero arriva al passo comune) */
 function placeCmd(key,x,z,ws){if(!LOCK.on)return placeBuilding(ME,key,x,z,ws);if(buildBlock(teams[ME],key)||!placeOK(key,x,z))return null;cmd({k:'place',key,x,z,W:ws.map(w=>w.id)});return true;}
@@ -4907,7 +5023,7 @@ function updateUnit(u,dt){if(u.dead){u.deathT+=dt;return;}
     if(u.order&&u.order.kind==='move'&&goTo(u,u.order.x,u.order.z,dt)<.4)u.order=null;return;}
   /* accolito senza ordini: dopo 3 secondi torna da solo a pregare */
   if(u.T.pray){if(o)u.idleT=0;else{u.idleT=(u.idleT||0)+dt;if(u.idleT>3){u.idleT=0;sendPray(u);}return;}}
-  if(o&&o.kind==='attack'){if(o.ent.dead)u.order=null;else if(!visibleTo(u.team,o.ent)){if(shownTo(u.team,o.ent)){u.target=null;if(o.ent.isB||o.ent.mon){const a=approach(o.ent,u,1);goTo(u,a.x,a.z,dt);}else goTo(u,o.ent.pos.x,o.ent.pos.z,dt);return;}u.order=null;}else u.target=o.ent;}
+  if(o&&o.kind==='attack'){if(o.ent.dead)u.order=null;else if(!visibleTo(u.team,o.ent)){if(shownTo(u.team,o.ent)){u.target=null;if(o.ent.isB||o.ent.mon){const a=atkSpot(o.ent,u,1);goTo(u,a.x,a.z,dt);}else goTo(u,o.ent.pos.x,o.ent.pos.z,dt);return;}u.order=null;}else u.target=o.ent;}
   if(o&&o.kind==='move'){u.target=null;if(goTo(u,o.x,o.z,dt)<.4)u.order=null;return;}
   const sht=isShooter(u.T);
   /* il tiratore lascia chi esce dal tiro, salvo ordine di attacco, reazione a un colpo o edificio raggiunto dalla marcia */
@@ -4917,12 +5033,14 @@ function updateUnit(u,dt){if(u.dead){u.deathT+=dt;return;}
   if(o&&o.kind==='amove'){if(goTo(u,o.x,o.z,dt)<.9){const b=acquireBld(u,12);if(b){u.target=b;u.tgtKeep=b;}else u.order=null;}}}
 function engage(u,t,dt){const range=rangeTo(u,t);const d=d2(u,t);
   if(u.T.minRng&&!t.isB&&d<u.T.minRng){goTo(u,u.pos.x+(u.pos.x-t.pos.x)/Math.max(d,.1)*2,u.pos.z+(u.pos.z-t.pos.z)/Math.max(d,.1)*2,dt);return;}
-  if(d>range){if(t.isB||t.mon){const a=approach(t,u,Math.min(reach(u),2.2)*.7);goTo(u,a.x,a.z,dt);}else goTo(u,t.pos.x,t.pos.z,dt);return;}
+  if(d>range){if(t.isB||t.mon){const a=atkSpot(t,u,Math.min(reach(u),2.2)*.7);goTo(u,a.x,a.z,dt);}else goTo(u,t.pos.x,t.pos.z,dt);return;}
   if(Math.abs(t.pos.x-u.pos.x)>.05)u.face=Math.sign(t.pos.x-u.pos.x);if(now-u.lastCombat>4)u.engagedAt=now;u.lastCombat=now;
   u.cd-=dt;u.winding=u.cd<.28;if(u.cd<=0){u.cd=u.T.ken?u.T.cd/(teams[u.team].mods.ken||1):u.T.cd;if(u.salvoUntil>now)u.cd/=u.T.feat.f;fire(u,t);}} /* ASHIGARU: Salva a tre file */
-function separate(){for(let i=0;i<units.length;i++){const a=units[i];if(a.dead)continue;for(let j=i+1;j<units.length;j++){const b=units[j];if(b.dead||!a.T.fly!==!b.T.fly)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z;const r=a.ur+b.ur; /* i volanti si urtano solo tra loro */
+/* in aria: volanti e pipistrello in volo (4 dic): si urtano solo tra loro e non li spinge nessun ostacolo */
+function inAir(u){return !!(u.T.fly||u.T.batfly&&u.air);}
+function separate(){for(let i=0;i<units.length;i++){const a=units[i];if(a.dead)continue;const aA=inAir(a);for(let j=i+1;j<units.length;j++){const b=units[j];if(b.dead||aA!==inAir(b))continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z;const r=a.ur+b.ur; /* i volanti si urtano solo tra loro */
     if(Math.abs(dx)>r||Math.abs(dz)>r)continue;const d2_=dx*dx+dz*dz;if(d2_<r*r&&d2_>1e-6){const d=Math.sqrt(d2_),push=(r-d)*.5;const nx=dx/d,nz=dz/d;const wa=a.working?.15:1,wb=b.working?.15:1;a.pos.x-=nx*push*wa;a.pos.z-=nz*push*wa;b.pos.x+=nx*push*wb;b.pos.z+=nz*push*wb;}else if(d2_<=1e-6){a.pos.x-=.05;b.pos.x+=.05;}}}
-  for(const u of units){if(u.dead)continue;if(u.T.fly){u.pos.x=Math.max(-MAP.X+.5,Math.min(MAP.X-.5,u.pos.x));u.pos.z=Math.max(-MAP.Z+.5,Math.min(MAP.Z-.5,u.pos.z));continue;}for(const b of blockList()){if(b.dead||b.mon===u)continue;const dx=u.pos.x-b.pos.x,dz=u.pos.z-b.pos.z,d=Math.hypot(dx,dz),r=(b.cr||b.r)+u.ur*.6;if(d<r&&d>1e-4){u.pos.x=b.pos.x+dx/d*r;u.pos.z=b.pos.z+dz/d*r;}}
+  for(const u of units){if(u.dead)continue;if(inAir(u)){u.pos.x=Math.max(-MAP.X+.5,Math.min(MAP.X-.5,u.pos.x));u.pos.z=Math.max(-MAP.Z+.5,Math.min(MAP.Z-.5,u.pos.z));continue;}for(const b of blockList()){if(b.dead||b.mon===u)continue;const dx=u.pos.x-b.pos.x,dz=u.pos.z-b.pos.z,d=Math.hypot(dx,dz),r=(b.cr||b.r)+u.ur*.6;if(d<r&&d>1e-4){u.pos.x=b.pos.x+dx/d*r;u.pos.z=b.pos.z+dz/d*r;}}
     if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS){const dx=u.pos.x-p.x,dz=u.pos.z-p.z,d=Math.hypot(dx,dz),r=p.r+u.ur*.5;if(d<r&&d>1e-4){u.pos.x=p.x+dx/d*r;u.pos.z=p.z+dz/d*r;}}
     u.pos.x=Math.max(-MAP.X+.5,Math.min(MAP.X-.5,u.pos.x));u.pos.z=Math.max(-MAP.Z+.5,Math.min(MAP.Z-.5,u.pos.z));}}
 function heals(dt){for(const h of units){if(h.dead||!h.T.heal)continue;const H=h.T.heal;
@@ -4990,7 +5108,9 @@ function aiSpot(t,role,n,hq,tgtN){const s=SLOTS[role]&&SLOTS[role][n];const key=
   if(role!=='res')for(let k=0;k<60;k++){const a=k*2.39996,r=16+(k*.618034%1)*8;const p={x:hq.pos.x+Math.cos(a)*r,z:hq.pos.z+Math.sin(a)*r*.8};if(placeOK(key,p.x,p.z)&&(!gap||aiGap(key,p.x,p.z,gap))&&aiRoom(key,p.x,p.z)&&noPocket(key,p.x,p.z)&&noSeal(t,key,p.x,p.z))return p;}}
   return null;}
 function lowBaseNodes(t,hq,force){const k=nodeKind(t);const near=nodes.filter(n=>n.kind===k&&!n.wreck&&Math.hypot(n.pos.x-hq.pos.x,n.pos.z-hq.pos.z)<18);const sum=near.reduce((s,n)=>s+n.amt,0);
-  if(sum>2500&&!force)return null;let best=null,bd=Infinity;for(const n of nodes){if(n.kind!==k||n.amt<200)continue;const d=Math.hypot(n.pos.x-hq.pos.x,n.pos.z-hq.pos.z);if(d<18)continue;if(nearestDrop(t,n.pos)&&Math.hypot(nearestDrop(t,n.pos).pos.x-n.pos.x,nearestDrop(t,n.pos).pos.z-n.pos.z)<8)continue;if(d<bd){bd=d;best=n;}}return best;}
+  if(sum>2500&&!force)return null;let best=null,bd=Infinity;
+  let k0=gidx(hq.pos.x,hq.pos.z);if(k0>=0&&grid[k0])k0=nearestFree(k0);const lab=k0>=0?nodeLab()[k0]:-1; /* 4 dic (punto C): solo giacimenti raggiungibili dalla base */
+  for(const n of nodes){if(n.kind!==k||n.amt<200)continue;if(lab>=0&&!nodeReach(n,lab))continue;const d=Math.hypot(n.pos.x-hq.pos.x,n.pos.z-hq.pos.z);if(d<18)continue;if(nearestDrop(t,n.pos)&&Math.hypot(nearestDrop(t,n.pos).pos.x-n.pos.x,nearestDrop(t,n.pos).pos.z-n.pos.z)<8)continue;if(d<bd){bd=d;best=n;}}return best;}
 /* GIROCOTTERO passo 3: l'IA tiene "qualche" girocottero (in campo + in coda), non ne riempie l'esercito: il Nido addestra solo quello */
 const AIMAX={girocottero:4,gufo:4}; /* SOOTWINGS: il Gufo con aliante come il girocottero */
 const DURK_COMP=Object.assign({},COMP.durmagh,{cuirassier:2.5}); /* DURKTAN: con lui in campo l'IA fa piu' Cuirassier (peso 1 -> 2,5; provato 4: i Cuirassier vivi insieme restano al massimo 3) */
@@ -5372,7 +5492,8 @@ function monCycle(){const night=dnIsNight(now);if(night===MONNIGHT)return;MONNIG
    Condizioni su P: terra libera, distanza dal fiume tra 4 e 12, lontano dalle basi, ad almeno MON.resGap da ogni giacimento (anche quelli delle espansioni),
    almeno il 60% del cerchio della zona libero, e raggiungibile a piedi dalla base di quel lato (con i passaggi chiusi). Se nessun punto va bene si allentano le distanze. */
 function monZones(){const R=rng((MG.seed|0)*131+7);const tp=[0,1].find(t=>L2W(t,0,0).z>0);const home=L2W(tp,0,0);
-  const free=(x,z)=>{const k=gidx(x,z);return k>=0&&!grid[k];};
+  gridB=gridB75;if(gridB.dirty||gridB.ts!==TERRSTAMP)buildGridB();
+  const free=(x,z)=>{const k=gidx(x,z);if(k<0||grid[k])return false;const q=bidx(x,z);return q>=0&&!gridB[q];}; /* 4 dic: il posto deve andare bene anche per il corpo di un'unita' grande (seme 21: posto schiacciato contro una raffineria) */
   const disk=(x,z)=>{let n=0,f=0;for(let dz=-MON.zone;dz<=MON.zone;dz+=2)for(let dx=-MON.zone;dx<=MON.zone;dx+=2){if(dx*dx+dz*dz>MON.zone*MON.zone)continue;n++;if(free(x+dx,z+dz))f++;}return f/n;};
   /* Illumina (25 nov, scelta dell'utente dopo l'indagine Vaelrith): non piu' tutti e due dentro la cittadella (se li contendevano le due razze),
      ma uno per parte come sulla mappa di oggi: fuori dalla cittadella, tra le mura e la base, con le stesse condizioni (lontano da basi,
@@ -5411,12 +5532,18 @@ function monSkin(u){const key=u.key,F=typeof EXTIMG!=='undefined'&&EXTIMG[key],B
 /* passo in linea retta, solo dove il terreno lascia passare (niente fiume, niente scogliere, niente blocchi sui passaggi); k = frazione della velocita' */
 function monStep(u,x,z,dt,k){const dx=x-u.pos.x,dz=z-u.pos.z,d=Math.hypot(dx,dz);if(d<.05)return d;
   const sp=Math.min(d,u.T.spd*.85*(k||1)*(now<u.slowUntil?1-u.slowF:1)*dt);let nx=u.pos.x+dx/d*sp,nz=u.pos.z+dz/d*sp;
-  const ok=(a,b)=>{const g=gidx(a,b);return g>=0&&!TMASK[g]&&!BLKS.some(q=>!q.dead&&Math.hypot(a-q.pos.x,b-q.pos.z)<q.r+1);};
+  const ok=u.T.batfly&&u.air?(a,b)=>Math.abs(a)<=MAP.X-.5&&Math.abs(b)<=MAP.Z-.5 /* PIPISTRELLO in volo (4 dic, scelta dell'utente): sopra mura, ostacoli, blocchi e scogliere */
+    :(a,b)=>{const g=gidx(a,b);return g>=0&&!TMASK[g]&&!BLKS.some(q=>!q.dead&&Math.hypot(a-q.pos.x,b-q.pos.z)<q.r+1);};
   if(!ok(nx,nz)){if(ok(nx,u.pos.z))nz=u.pos.z;else if(ok(u.pos.x,nz))nx=u.pos.x;else return d;}
   u.pos.x=nx;u.pos.z=nz;if(Math.abs(dx)>.01)u.face=Math.sign(dx);if(dz<-.38*d)u.back=true;else if(dz>-.2*d)u.back=false;u.moving=true;return d;}
 function monFromPost(u,e){return Math.hypot(e.pos.x-u.post.x,e.pos.z-u.post.z);}
 function monNearBld(x,z,m){for(const b of blds){if(b.dead)continue;if(Math.hypot(b.pos.x-x,b.pos.z-z)<b.r+m)return true;}return false;}
 function monFree(x,z){const k=gidx(x,z);return k>=0&&!grid[k];}
+/* PIPISTRELLO (4 dic): si posa solo dove il corpo sta a terra senza toccare ostacoli, edifici, blocchi, bancarelle o terreno bloccato */
+function batLand(u,x,z){const k=gidx(x,z);if(k<0||TMASK[k])return false;const R0=u.ur*.6;for(const b of blockList()){if(b.dead||b.mon===u)continue;const p=b.pos||b;if(Math.hypot(p.x-x,p.z-z)<(b.cr||b.r)+R0)return false;}
+  if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<p.r+u.ur*.5)return false;return true;}
+/* posto dove posarsi per mordere t: il piu' vicino al pipistrello, a portata del bersaglio */
+function batSpot(u,t){const rr=Math.max(.6,rangeTo(u,t)*.8);let best=null,bd=1e9;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;for(const f of [1,.7]){const x=t.pos.x+Math.cos(a)*rr*f,z=t.pos.z+Math.sin(a)*rr*f;if(!batLand(u,x,z))continue;const d=Math.hypot(x-u.pos.x,z-u.pos.z);if(d<bd){bd=d;best={x,z};}}}return best;}
 /* il corpo del mostro passa in linea retta da qui a (x,z)? Stessa spinta di separate(): ostacoli e edifici r + ur*0,6, piazze r + ur*0,5 (+0,15 di margine) */
 function monClear(u,x,z){const ax=u.pos.x,az=u.pos.z,dx=x-ax,dz=z-az,L2=dx*dx+dz*dz;
   const segD=(px,pz)=>{let t=L2>0?((px-ax)*dx+(pz-az)*dz)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(ax+dx*t-px,az+dz*t-pz);};
@@ -5425,7 +5552,8 @@ function monClear(u,x,z){const ax=u.pos.x,az=u.pos.z,dx=x-ax,dz=z-az,L2=dx*dx+dz
   const d=Math.sqrt(L2),n=Math.ceil(d/.5);for(let i=1;i<=n;i++){const t=i/n;const k=gidx(ax+dx*t,az+dz*t);if(k<0||TMASK[k])return false;}return true;}
 /* prossimo punto della pattuglia: a caso nella zona, lontano dagli edifici, raggiungibile in linea retta col corpo intero */
 function monPickWp(u){for(let k=0;k<16;k++){const a=GR()*Math.PI*2,r=Math.sqrt(GR())*MON.zone;const x=u.post.x+Math.cos(a)*r,z=u.post.z+Math.sin(a)*r;
-    if(!monFree(x,z)||monNearBld(x,z,MON.bldGap))continue;if(monClear(u,x,z))return {x,z};}return null;}
+    if(Math.abs(x)>MAP.X-1||Math.abs(z)>MAP.Z-1||monNearBld(x,z,MON.bldGap))continue;if(u.T.batfly)return {x,z}; /* il pipistrello vola: niente controlli di ostacoli e terreno */
+    if(!monFree(x,z))continue;if(monClear(u,x,z))return {x,z};}return null;}
 function monOkTarget(u,v){return !v.dead&&!v.mon&&!v.isB&&!v.T.fly&&monFromPost(u,v)<=MON.leash+2&&!monNearBld(v.pos.x,v.pos.z,MON.bldSafe)&&visibleTo('n',v);}
 function monsterLogic(u,dt){
   if(u.T.batfly){u.flyH=(u.flyH||0)+((u.air?1.5:0)-(u.flyH||0))*Math.min(1,dt*5);u.air=true;} /* PIPISTRELLO (Illumina): in volo, tranne quando morde (sotto); flyH = altezza del disegno, solo grafica (flyLift), segue il volo del passo prima */
@@ -5441,7 +5569,8 @@ function monsterLogic(u,dt){
       if(Math.hypot(gx-u.post.x,gz-u.post.z)<=MON.leash)monStep(u,gx,gz,dt);
       else{const dl=Math.hypot(gx-u.post.x,gz-u.post.z);monStep(u,u.post.x+(gx-u.post.x)/dl*MON.leash,u.post.z+(gz-u.post.z)/dl*MON.leash,dt);if(d>range+1.5&&monFromPost(u,u)>MON.leash-.3)u.target=null;}
       return;}
-    if(u.T.batfly)u.air=false; /* si posa per mordere: qui lo colpiscono tutti */
+    if(u.T.batfly){if(!batLand(u,u.pos.x,u.pos.z)){const q=batSpot(u,t);if(q&&Math.hypot(q.x-u.pos.x,q.z-u.pos.z)>.05&&Math.hypot(q.x-u.post.x,q.z-u.post.z)<=MON.leash+1){monStep(u,q.x,q.z,dt);return;}if(!q){u.target=null;return;}}
+      u.air=false;} /* si posa per mordere, solo dove c'e' posto a terra (4 dic): qui lo colpiscono tutti */
     if(Math.abs(t.pos.x-u.pos.x)>.05)u.face=Math.sign(t.pos.x-u.pos.x);if(now-u.lastCombat>4)u.engagedAt=now;u.lastCombat=now;
     u.cd-=dt;u.winding=u.cd<.28;if(u.cd<=0){u.cd=u.T.cd;fire(u,t);}return;}
   /* pattuglia: fuori dalla zona torna verso il centro; dentro va da un punto all'altro con calma e si ferma qualche secondo */
