@@ -127,7 +127,7 @@ button.primary:hover{background:#e8b65a}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;color:var(--muted);line-height:1.4}
 .controls b{display:block;color:var(--bone);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-#netCode{font:600 20px var(--f-ui);letter-spacing:.3em;text-transform:uppercase;width:9em;height:40px;padding:0 10px;color:var(--bone);background:var(--plate-2);border:1px solid var(--brass)}#netBig{font:700 40px var(--f-ui);letter-spacing:.3em;color:var(--bone);text-align:center;min-height:0}#netBig:empty{display:none}
+#netCode{font:600 20px var(--f-ui);letter-spacing:.3em;text-transform:uppercase;width:9em;height:40px;padding:0 10px;color:var(--bone);background:var(--plate-2);border:1px solid var(--brass)}#scrBig,#netBig{font:700 40px var(--f-ui);letter-spacing:.3em;color:var(--bone);text-align:center;min-height:0}#netBig:empty{display:none}#scrBig:empty{display:none}#scrUrl{margin:0;font:600 19px var(--f-ui);letter-spacing:.02em;color:var(--brass);text-align:center;word-break:break-all;-webkit-user-select:text;user-select:text}
 #inst{position:fixed;z-index:70}
 #toast{z-index:80}
 .inst-steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;color:#e8dcc8;font-size:17px;line-height:1.4}
@@ -206,7 +206,7 @@ button.primary:hover{background:#e8b65a}
         <div><b>Mouse e tastiera</b>Clic o riquadro per selezionare. Clic su nemico, giacimento o terreno per dare ordini (anche col tasto destro). WASD o frecce e minimappa per la visuale, rotella per lo zoom.</div>
         <div><b>Tablet e telefono</b>Tocca per selezionare, doppio tocco per tutte le unità dello stesso tipo. Tocca un nemico, un giacimento o il terreno per dare ordini. Trascina per spostare la visuale, pizzica per lo zoom.</div>
       </div>
-      <div class="row"><button class="primary" id="bStart" type="button">Inizia la partita</button><button class="bInstall" id="bInstall" type="button" hidden>📲 Installa il gioco</button><button id="bNet" type="button">🔗 Gioca con un amico</button></div>
+      <div class="row"><button class="primary" id="bStart" type="button">Inizia la partita</button><button class="bInstall" id="bInstall" type="button" hidden>📲 Installa il gioco</button><button id="bNet" type="button">🔗 Gioca con un amico</button><button id="bScr" type="button">🖥 Secondo schermo</button></div>
     </div>
   </div>
   <div id="net" class="overlay" hidden>
@@ -218,6 +218,17 @@ button.primary:hover{background:#e8b65a}
       <div class="row"><input id="netCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODICE" aria-label="Codice della partita"><button id="bNetJoin" type="button">Unisciti</button></div>
       <p id="netStatus" class="hint" aria-live="polite"></p>
       <div class="row"><button class="primary" id="bNetStart" type="button" hidden>Inizia insieme</button><button id="bNetLeave" type="button">Scollega</button><button id="bNetClose" type="button">Chiudi</button></div>
+    </div>
+  </div>
+  <div id="scr" class="overlay" hidden>
+    <div class="dossier plate" role="dialog" aria-labelledby="scrTitle" style="max-width:466px">
+      <div><div class="eyebrow">Plancia su un altro tablet</div><h1 id="scrTitle">Secondo schermo</h1></div>
+      <p class="hint">Sull'altro tablet apri la plancia di Smokestack Symphony e scrivi il codice qui sotto. Vedrai la mappa grande, le risorse, le code, l'eroe, il giorno e la notte e i mostri. Tocca un punto della mappa sulla plancia per portare qui la visuale. Serve internet su tutti e due.</p>
+      <p class="hint">Indirizzo della plancia (da scrivere nel browser dell'altro tablet o telefono):</p>
+      <p id="scrUrl">rayuk-creator.github.io/smokestack-symphony/plancia/</p>
+      <div id="scrBig" aria-live="polite"></div>
+      <p id="scrStatus" class="hint" aria-live="polite"></p>
+      <div class="row"><button class="primary" id="bScrClose" type="button">Chiudi</button><button id="bScrLeave" type="button">Scollega</button></div>
     </div>
   </div>
   <div id="netPause" class="overlay" hidden>
@@ -234,7 +245,7 @@ button.primary:hover{background:#e8b65a}
       <div class="pick"><h2>Visuale</h2><div class="chips three pickV"></div></div>
       <div class="pick"><h2>Suoni</h2><div class="chips three pickS"></div></div>
       <div class="row"><button id="bPerf" type="button">Info prestazioni</button><button id="bFps" type="button" aria-pressed="false">FPS in gioco: no</button></div>
-      <div class="row"><button class="bInstall" id="bInstall2" type="button" hidden>📲 Installa il gioco</button></div>
+      <div class="row"><button id="bScr2" type="button">🖥 Secondo schermo</button><button class="bInstall" id="bInstall2" type="button" hidden>📲 Installa il gioco</button></div>
     </div>
   </div>
   <div id="perf" class="overlay" hidden>
@@ -435,6 +446,13 @@ const EN={
   'La base nemica è caduta.':'The enemy base has fallen.','La tua base è caduta.':'Your base has fallen.',
   'Risorse raccolte':'Resources gathered','Unità prodotte':'Units produced','Unità perse':'Units lost','Nemici eliminati':'Enemies killed','Edifici persi':'Buildings lost','Livello raggiunto':'Level reached',
   /* multigiocatore (rete.js e head.html) */
+  '🖥 Secondo schermo':'🖥 Second screen','Secondo schermo':'Second screen','Plancia su un altro tablet':'Command board on another tablet',
+  'Sull\'altro tablet apri la plancia di Smokestack Symphony e scrivi il codice qui sotto. Vedrai la mappa grande, le risorse, le code, l\'eroe, il giorno e la notte e i mostri. Tocca un punto della mappa sulla plancia per portare qui la visuale. Serve internet su tutti e due.':'On the other tablet open the Smokestack Symphony command board and type the code below. You will see the big map, resources, queues, your hero, day and night and the monsters. Tap a spot on the board map to move the view here. Both need internet.',
+  'Indirizzo della plancia (da scrivere nel browser dell\'altro tablet o telefono):':'Command board address (type it in the browser of the other tablet or phone):',
+  'Preparo il collegamento…':'Preparing the connection…','Secondo schermo collegato':'Second screen connected',
+  'Collegato! Puoi chiudere questa finestra: la plancia resta collegata.':'Connected! You can close this window: the board stays connected.',
+  'Sul secondo tablet apri la plancia e scrivi questo codice.':'On the second tablet open the board and type this code.',
+  'Secondo schermo scollegato.':'Second screen disconnected.','In costruzione':'Under construction','Livello {0}':'Level {0}',
   '🔗 Gioca con un amico':'🔗 Play with a friend','Gioca con un amico':'Play with a friend','Prova di collegamento':'Connection test',
   "Uno crea la partita e detta il codice all'altro, che lo scrive e preme «Unisciti». Serve internet su tutti e due. Per ora ognuno gioca contro l'IA del proprio dispositivo: si prova solo il collegamento.":"One player creates the match and reads the code to the other, who types it and presses “Join”. Both need internet. For now each player plays against the AI on their own device: only the connection is being tested.",
   'Crea partita':'Create match','Unisciti':'Join','Codice della partita':'Match code','CODICE':'CODE','Inizia insieme':'Start together','Scollega':'Disconnect','In pausa':'Paused',
@@ -6224,6 +6242,7 @@ function frame(ts){const raw=(ts-last)/1000;const rdt=Math.min(.05,raw);last=ts;
   const rb=ownBldSel();if(rb&&rb.rally){rallyFlag.visible=true;rallyFlag.position.set(rb.rally.x,gy(rb.rally.x,rb.rally.z),rb.rally.z);}else rallyFlag.visible=false;
   uiT-=rdt;if(gameOn&&(selDirty||uiT<=0)){renderRes();renderSel();renderCmd();selDirty=false;uiT=.3;}
   miniT-=rdt;if(gameOn&&miniT<=0){drawMini();miniT=.2;}
+  scrTick(rdt); /* secondo schermo (schermo2.js): non fa nulla se nessuna plancia e' collegata */
   if(toastT>0){placeToast();toastT-=rdt;if(toastT<=0){$('#toast').hidden=true;if(window.__hintNext){const h=window.__hintNext;window.__hintNext=null;toast(h);}}} /* 27 nov: il primo consiglio aspetta la fine dell'avviso d'inizio col nome della mappa */
   satT-=rdt;if(satT<=0){satT=.2;drawSat();}
   updateLightPool(rdt);shadowTick();CONTACT.update(scene,rdt);
@@ -6782,6 +6801,128 @@ function snapApply(str){const S=JSON.parse(str);
     const top=b.top;for(let lv=from+1;lv<=L1;lv++)addHqExtra(b,lv);b.top=top;}}
   rebuildGrid();refreshSmoke();
   for(const e of [...selection])if(e.dead||!(units.includes(e)||blds.includes(e)||BLKS.includes(e)))selection.delete(e);selDirty=true;hoverEnt=null;}
+
+/* ---------- SECONDO SCHERMO (2 dicembre, idea dell'utente) ----------
+   Il gioco gira su un tablet (Lenovo Tab M10); un secondo tablet (Galaxy Tab S2) apre la pagina "plancia"
+   e si collega col codice mostrato qui. Il gioco manda SOLO cio' che vede chi gioca su questo dispositivo
+   (nebbia di guerra rispettata, anche nella partita con un amico), poche volte al secondo, in forma leggera:
+   la plancia disegna tutto in 2D. Dalla plancia arriva un solo comando: "porta la visuale qui".
+   Niente cambia nelle regole: questo file legge soltanto (nessun numero casuale, nessuna modifica a unita' o squadre),
+   quindi le partite simulate restano identiche. Collegamento PeerJS separato da quello di «Gioca con un amico». */
+const SCR={peer:null,conn:null,code:'',lastRx:0,stT:0,fogT:0,nodT:0,pingT:0,mapKey:null,icoSent:new Set(),fogPrev:'',sent:0,bytes:0,cost:0,ever:false};
+const SCR_PFX='smokestack-scr-';
+const SCR_ST=.25,SCR_FOG=.5,SCR_NOD=1;/* secondi tra un invio e l'altro: stato, nebbia, giacimenti */
+function scrStatus(s){$('#scrStatus').textContent=s;}
+function scrOpen(){return !!(SCR.conn&&SCR.conn.open);}
+function scrSend(m){const c=SCR.conn;if(!c||!c.open)return;try{const s=JSON.stringify(m);c.send(s);SCR.sent++;SCR.bytes+=s.length;}catch(e){}}
+/* codice di questo dispositivo: resta lo stesso tra una partita e l'altra (la plancia si ricollega da sola) */
+function scrSavedCode(){try{const c=localStorage.getItem('ss_scr')||'';if(/^[A-Z]{5}$/.test(c))return c;}catch(e){}return '';}
+function scrNewCode(){let c='';for(let i=0;i<5;i++)c+=NET_ABC[Math.floor(Math.random()*NET_ABC.length)];return c;}
+async function scrStart(){if(SCR.peer&&!SCR.peer.destroyed){scrShowCode();return;}
+  scrStatus(LT('Preparo il collegamento…'));try{await netLoad();}catch(e){scrStatus(LT('Non riesco a caricare il collegamento: controlla internet.'));return;}
+  scrTry(scrSavedCode()||scrNewCode(),0);}
+function scrTry(code,n){SCR.code=code;const p=new Peer(SCR_PFX+code,netOpts());SCR.peer=p;
+  p.on('open',()=>{try{localStorage.setItem('ss_scr',code);}catch(e){}scrShowCode();});
+  p.on('error',e=>{if(e.type==='unavailable-id'&&n<5){try{p.destroy();}catch(_){}
+      /* il codice salvato e' ancora "occupato" sul server (pagina appena ricaricata): riprovo lo stesso dopo un attimo, poi uno nuovo */
+      if(n<2)setTimeout(()=>scrTry(code,n+1),2500);else scrTry(scrNewCode(),n+1);}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error')scrStatus(LT('Non riesco a raggiungere il server del collegamento: controlla internet.'));
+    else if(e.type!=='peer-unavailable')scrStatus(LTf('Errore del collegamento: {0}',e.type||'?'));});
+  p.on('disconnected',()=>{if(p.destroyed||SCR.peer!==p)return;setTimeout(()=>{if(SCR.peer===p&&!p.destroyed&&p.disconnected)p.reconnect();},1500);});
+  p.on('connection',c=>{if(SCR.conn&&SCR.conn!==c){try{SCR.conn.close();}catch(e){}}SCR.conn=c;
+    c.on('open',()=>{if(SCR.conn!==c)return;SCR.lastRx=performance.now();SCR.ever=true;SCR.mapKey=null;SCR.icoSent.clear();SCR.fogPrev='';SCR.stT=SCR.fogT=SCR.nodT=0;
+      scrSend({t:'hi',v:1,lang:LANG});scrShowCode();toast(LT('Secondo schermo collegato'));});
+    c.on('data',d=>{if(SCR.conn!==c)return;SCR.lastRx=performance.now();scrRx(d);});
+    c.on('close',()=>{if(SCR.conn!==c)return;SCR.conn=null;scrShowCode();});
+    c.on('error',()=>{});});}
+function scrShowCode(){$('#scrBig').textContent=SCR.code||'';
+  scrStatus(scrOpen()?LT('Collegato! Puoi chiudere questa finestra: la plancia resta collegata.'):LT('Sul secondo tablet apri la plancia e scrivi questo codice.'));}
+function scrStop(){if(SCR.conn){try{SCR.conn.close();}catch(e){}}if(SCR.peer){const p=SCR.peer;SCR.peer=null;try{p.destroy();}catch(e){}}SCR.conn=null;$('#scrBig').textContent='';scrStatus(LT('Secondo schermo scollegato.'));}
+/* messaggi dalla plancia */
+function scrRx(d){let m=d;if(typeof d==='string'){try{m=JSON.parse(d);}catch(e){return;}}if(!m||typeof m!=='object')return;
+  if(m.t==='cam'&&gameOn&&isFinite(m.x)&&isFinite(m.z)){cam.tx=+m.x;cam.tz=+m.z-cam.dist*.05;clampCam();}
+  else if(m.t==='ico'&&typeof m.k==='string'&&TYPES[m.k])scrIcon(m.k,m.team===1?1:0);
+  else if(m.t==='map')SCR.mapKey=null;}
+function scrIcon(k,tc){const id=k+tc;if(SCR.icoSent.has(id))return;SCR.icoSent.add(id);
+  /* tc: 0 = colori di chi gioca qui, 1 = colori dell'avversario (come sullo schermo del gioco) */
+  let u='';try{u=icon(k,tc===0?ME:1-ME);}catch(e){}if(u)scrSend({t:'ico',k,tc,u});}
+/* ---- mappa: disegnata una volta a partita (terreno, alture, ostacoli), spedita a pezzi ---- */
+function scrMapImage(){const K=5,X0=-(MAP.X+2),Z0=-(MAP.Z+2),W=Math.round((MAP.X*2+4)*K),H=Math.round((MAP.Z*2+4)*K);
+  const c=mkCanvas(W,H),g=c.getContext('2d'),px=x=>(x-X0)*K,pz=z=>(z-Z0)*K;g.fillStyle='#2a221c';g.fillRect(0,0,W,H);
+  const col=Object.assign({},TCOL,{sludge:rivKind().mini});
+  /* Illumina: il gioco stende il pavimento d'acciaio sopra il terreno (illFloor) ma le caselle restano erba/terra: qui grigio acciaio, con poche sfumature */
+  if(MG.ill)Object.assign(col,{grass:'#4b5057',moss:'#43474d',dirt:'#50545a',ash:'#3e4146',cobble:'#565a60',rock:'#4f5359',mud:'#3f4348',stone:'#5a5e63',plate:'#5a6068'});
+  for(const t of tiles){if(Math.abs(t.x)>MAP.X+1||Math.abs(t.z)>MAP.Z+1)continue;const X=Math.floor(px(t.x-1)),Z=Math.floor(pz(t.z-1)),S=Math.ceil(2*K)+1;
+    if(t.wall){g.fillStyle='#1c1714';g.fillRect(X,Z,S,S);continue;}g.fillStyle=col[t.type]||'#555';g.fillRect(X,Z,S,S);
+    if(t.h>=LH){g.fillStyle='rgba(255,240,210,.16)';g.fillRect(X,Z,S,S);}else if(t.rp){g.fillStyle='rgba(255,240,210,.09)';g.fillRect(X,Z,S,S);}}
+  /* bordo delle scogliere */
+  g.fillStyle='rgba(10,8,6,.6)';for(const t of tiles){if(t.h<LH||t.wall)continue;for(const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2]]){const n=tileIdx[(t.x+dx)+','+(t.z+dz)];if(n&&!n.wall&&n.h<LH&&!n.rp){
+    if(dx)g.fillRect(Math.floor(px(t.x+dx/2))-1,Math.floor(pz(t.z-1)),2,Math.ceil(2*K));else g.fillRect(Math.floor(px(t.x-1)),Math.floor(pz(t.z+dz/2))-1,Math.ceil(2*K),2);}}}
+  /* ostacoli che fermano le unita' (boschi, mura, alberi grandi...): macchie scure */
+  for(const b of BLOCKERS){if(!(b.r>0))continue;g.fillStyle=b.pool||b.elw?'rgba(30,60,80,.55)':b.illw?'rgba(20,18,16,.85)':b.elt||b.belt?'rgba(18,40,20,.55)':'rgba(16,14,12,.45)';
+    g.beginPath();g.arc(px(b.x),pz(b.z),Math.max(1.5,b.r*K),0,Math.PI*2);g.fill();}
+  g.fillStyle='rgba(255,122,41,.75)';LAVA.forEach(([x,z])=>{g.fillRect(px(x)-2,pz(z)-2,4,4);});
+  return {url:c.toDataURL('image/png'),W,H};}
+function scrSendMap(){const t0=performance.now(),im=scrMapImage(),R=RACES[teams[ME]?teams[ME].race:'durmagh']||{};
+  const name=MG.elt?'Eltehüan':MG.ill?'Illumina':'Valley of Bridges',id=Date.now().toString(36),N=15000,parts=Math.ceil(im.url.length/N);
+  scrSend({t:'map',id,parts,name,X0:-(MAP.X+2),Z0:-(MAP.Z+2),WX:MAP.X*2+4,WZ:MAP.Z*2+4,gw:GW,gh:GH,gox:GOX,goz:GOZ,
+    col:[TEAMCOL[0],TEAMCOL[1]],ncol:NCOL,me:ME,watch:picks.mode==='watch',
+    race:teams[ME]?{k:teams[ME].race,name:R.name,p:R.p,s:R.s,pc:R.pc,sc:R.sc}:null,
+    foe:teams[1-ME]?{k:teams[1-ME].race,name:(RACES[teams[1-ME].race]||{}).name}:null,
+    hero:teams[ME]&&typeof HEROES!=='undefined'?HEROES[teams[ME].race]||'':''});
+  for(let i=0;i<parts;i++)scrSend({t:'mp',id,i,d:im.url.slice(i*N,(i+1)*N)});
+  SCR.mapMs=Math.round(performance.now()-t0);}
+/* ---- stato: unita', edifici, risorse, code, eroe, giorno/notte, mostri, meteo, visuale ---- */
+const scrR1=v=>Math.round(v*10)/10;
+function scrName(T){return T&&T.name?T.name:'?';}
+function scrState(){const vt=viewTeam(),tc=t=>t===0||t===1?tci(t):2,U=[],B=[];
+  for(const u of units){if(u.dead||u.away||(vt>=0&&!fogShown(vt,u)))continue;const T=u.T;
+    U.push([u.id,u.key,tc(u.team),scrR1(u.pos.x),scrR1(u.pos.z),Math.max(1,Math.round(u.hp/u.maxhp*100)),(T.big?1:0)|(T.fly?2:0)|(T.hero?4:0)|(selection.has(u)?8:0)|(T.worker?16:0)|(u.mon?32:0)]);}
+  for(const b of blds){if(b.dead||(vt>=0&&!fogShown(vt,b)))continue;
+    B.push([b.id,b.key,tc(b.team),scrR1(b.pos.x),scrR1(b.pos.z),scrR1(b.r),Math.max(1,Math.round(b.hp/b.maxhp*100)),b.built?1:0,b.T.role==='hq'?1:0,b.T.def?1:0]);}
+  const K=BLKS.filter(b=>!b.dead).map(b=>[scrR1(b.pos.x),scrR1(b.pos.z),b.key==='lavablocco'?1:0,Math.round(b.hp/b.maxhp*100)]);
+  /* code di produzione e cantieri dei propri edifici */
+  const Q=[];if(vt>=0)for(const b of blds){if(b.dead||b.team!==vt)continue;const s=bldLeft(b);if(s<0&&b.built)continue;
+    let what='',key='',kind='';if(!b.built){kind='build';what=LT('In costruzione');}else{const it=b.queue[0];if(!it)continue;kind=it.kind;
+      if(it.kind==='unit'){key=it.key;what=scrName(TYPES[it.key]);}else if(it.kind==='level')what=LTf('Livello {0}',it.lvl);else if(it.kind==='research')what=scrName(RESEARCH[it.r]);}
+    Q.push({b:scrName(b.T),bk:b.key,k:kind,w:what,u:key,s:Math.max(0,Math.ceil(s)),p:!b.built?b.prog:(b.queue[0]&&b.queue[0].time?b.queue[0].t/b.queue[0].time:0),n:b.built?b.queue.length:0,x:scrR1(b.pos.x),z:scrR1(b.pos.z)});}
+  Q.sort((a,b)=>a.s-b.s);
+  /* risorse e popolazione */
+  let me=null;if(vt>=0&&teams[vt]){const t=teams[vt];me={p:Math.floor(t.res.p),s:Math.floor(t.res.s),pop:Math.ceil(popUsed(t.id)),cap:CAP[t.level],lv:t.level,army:0,work:0};
+    for(const u of units)if(!u.dead&&u.team===vt){if(u.T.worker)me.work++;else if(!u.T.pray)me.army++;}}
+  /* eroe */
+  let hero=null;if(vt>=0&&teams[vt]&&typeof HEROES!=='undefined'){const hk=HEROES[teams[vt].race];if(hk){const h=units.find(u=>!u.dead&&u.team===vt&&u.key===hk);
+    const inQ=blds.some(b=>!b.dead&&b.team===vt&&b.queue.some(it=>it.kind==='unit'&&it.key===hk));
+    hero={k:hk,n:scrName(TYPES[hk]),st:h?'vivo':inQ?'coda':teams[vt].heroDead&&teams[vt].heroDead[hk]?'morto':'mai',hp:h?Math.round(h.hp):0,mx:h?Math.round(h.maxhp):0,x:h?scrR1(h.pos.x):0,z:h?scrR1(h.pos.z):0};}}
+  /* giorno/notte */
+  const L=dnLen(),c=now%L,night=c>=DN.day,dn={n:night?1:0,left:Math.ceil(night?L-c:DN.day-c)};
+  /* mostri: vivi, ritirati (non e' il loro momento) o morti; dove sono solo se si vedono */
+  const M=(typeof MONS!=='undefined'?MONS:[]).map(m=>({k:m.key,n:scrName(m.T),st:m.dead?'morto':m.away?'via':'qui',night:m.night?1:0,side:m.side}));
+  /* meteo: evento in corso e prossimo (il calendario e' fisso per ogni mappa) */
+  let met=null;try{const P=MET.plan||[];const cur=P.find(e=>now>=e.a&&now<e.b),nx=P.find(e=>e.a>now);
+    met={cur:cur?cur.type:'',curLeft:cur?Math.ceil(cur.b-now):0,next:nx?nx.type:'',in:nx?Math.ceil(nx.a-now):0};}catch(e){}
+  /* visuale: i quattro angoli dello schermo sul terreno */
+  let view=null;try{const cs=[[0,0],[innerWidth,0],[innerWidth,innerHeight],[0,innerHeight]].map(([x,y])=>groundAt(x,Math.max(y,innerHeight*.08)));if(cs.every(Boolean))view=cs.map(p=>[scrR1(p.x),scrR1(p.z)]);}catch(e){}
+  return {t:'st',now:Math.floor(now),sp:speed,end:ended?1:0,paused:!!(NET&&NET.paused),U,B,K,Q,me,hero,dn,M,met,view,sel:selection.size};}
+function scrFog(){if(!FOG.on)return null;const C=FOG.cur,n=C.length,a=new Uint8Array(Math.ceil(n/2));
+  for(let k=0;k<n;k++){const q=Math.min(15,Math.round(C[k]/17));a[k>>1]|=(k&1)?q:(q<<4);}
+  let s='';for(let i=0;i<a.length;i+=4096)s+=String.fromCharCode.apply(null,a.subarray(i,i+4096));return btoa(s);}
+function scrNodes(){const vt=viewTeam(),out=[];for(const n of nodes){if(n.amt<1)continue;if(FOG.on&&vt>=0&&!fogExpXZ(n.pos.x,n.pos.z))continue;out.push([n.kind,scrR1(n.pos.x),scrR1(n.pos.z)]);}return out;}
+/* chiamata a ogni fotogramma da frame() in ui.js */
+function scrTick(rdt){if(!SCR.conn)return;
+  if(!SCR.conn.open)return;const t0=performance.now();
+  if(t0-SCR.lastRx>8000){/* la plancia non risponde da 8 s (spenta o in background): smetto di mandare finche' non torna */return;}
+  SCR.pingT-=rdt;if(SCR.pingT<=0){SCR.pingT=2;scrSend({t:'ping'});}
+  if(!gameOn){SCR.stT-=rdt;if(SCR.stT<=0){SCR.stT=1;scrSend({t:'idle'});SCR.mapKey=null;}return;}
+  if(SCR.mapKey!==miniBase&&miniBase){SCR.mapKey=miniBase;scrSendMap();SCR.fogPrev='';SCR.nodT=0;SCR.stT=0;SCR.fogT=0;}
+  SCR.stT-=rdt;if(SCR.stT<=0){SCR.stT=SCR_ST;scrSend(scrState());}
+  SCR.fogT-=rdt;if(SCR.fogT<=0){SCR.fogT=SCR_FOG;const f=scrFog();if(f!==SCR.fogPrev){SCR.fogPrev=f;scrSend({t:'fog',d:f});}}
+  SCR.nodT-=rdt;if(SCR.nodT<=0){SCR.nodT=SCR_NOD;scrSend({t:'nod',L:scrNodes()});}
+  SCR.cost+=(performance.now()-t0-SCR.cost)*.05;}
+$('#bScr').addEventListener('click',()=>{$('#scr').hidden=false;scrStart();});
+$('#bScr2').addEventListener('click',()=>{$('#scr').hidden=false;scrStart();});
+$('#bScrClose').addEventListener('click',()=>{$('#scr').hidden=true;});
+$('#bScrLeave').addEventListener('click',scrStop);
 
 window.__scene=scene;window.__T={ev(s){return eval(s);},get units(){return units},get blds(){return blds},get nodes(){return nodes},get teams(){return teams},picks,startGame,step,get now(){return now},get ended(){return ended},dbgMini(){try{drawMini();return 'ok '+!!miniBase+' '+gameOn+' '+miniT;}catch(e){return String(e.stack);}},clearFx(){fx.forEach(f=>{scene.remove(f.sp);f.sp.material.dispose();});fx=[];},spawn(k,t,x,z){return spawnUnit(k,t,x,z);},get blockers(){return BLOCKERS;},setSpeed(v){speed=v;},foot(){const out=[];for(const k in BT){const T=BT[k];try{const m=BUILD[T.race][T.model](0);const bx=new THREE.Box3();m.G.traverse(o=>{if(o.isMesh&&!o.isSprite){const b=new THREE.Box3().setFromObject(o);if(isFinite(b.min.x))bx.union(b);}});out.push([k,T.r,+(Math.max(-bx.min.x,bx.max.x,-bx.min.z,bx.max.z)).toFixed(2),+((bx.max.x-bx.min.x)/2).toFixed(2),+((bx.max.z-bx.min.z)/2).toFixed(2)]);}catch(e){out.push([k,String(e)]);}}return out;},placeOK(k,x,z){return placeOK(k,x,z);},L2W(t,x,z){return L2W(t,x,z);},blockedAt(x,z,r){return blocked(x,z,r);},get MF(){return MF;},get MG(){return MG;},newMap(s){newMap(s);},bench(n,q){if(q)setQuality(q);const px=new Uint8Array(4),gl=renderer.getContext();render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);}return [(performance.now()-t)/n,W,H,PERF.calls];},camTo(x,z,d){cam.tx=x;cam.tz=z;cam.dist=d||cam.dist;},get info(){renderer.info.autoReset=false;renderer.info.reset();renderer.setRenderTarget(null);renderer.render(scene,camera);renderer.info.autoReset=true;return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs.length,objs:scene.children.length}}};
 })();

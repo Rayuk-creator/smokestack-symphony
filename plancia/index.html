@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smokestack Symphony · Plancia</title>
+<meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<!--
+  PLANCIA (secondo schermo) di Smokestack Symphony — 2 dicembre 2026, idea dell'utente.
+  Pensata per un tablet vecchio (Galaxy Tab S2, Android 7, Chrome 119): niente 3D, solo un canvas 2D e poco HTML.
+  Si collega al gioco (che gira su un altro tablet) con PeerJS, scrivendo il codice che il gioco mostra in
+  Menu > Secondo schermo. Riceve dal gioco solo cio' che vede chi gioca (nebbia rispettata); manda solo "porta la visuale qui".
+-->
+<style>
+:root{--oil:#14110f;--plate:rgba(24,19,16,.94);--plate-2:#2a221c;--brass:#d9a441;--line:rgba(217,164,65,.32);--bone:#efe3cf;--muted:#a8998a;--me:#e8b04a;--foe:#e0503e;--ok:#8fd16a;
+  --f-ui:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;--f-display:"Big Shoulders Stencil Display","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--oil);color:var(--bone);font-family:var(--f-ui);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:var(--f-ui);font-weight:600;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--bone);background:var(--plate-2);border:1px solid var(--brass);height:44px;padding:0 16px;cursor:pointer}
+button.primary{background:var(--brass);color:var(--oil)}
+button:active{filter:brightness(1.25)}
+.plate{background:var(--plate);border:1px solid var(--line)}
+.eyebrow{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+h1{font-family:var(--f-display);font-weight:800;font-size:34px;letter-spacing:.04em;margin:2px 0 0;text-transform:uppercase}
+.hint{color:var(--muted);font-size:17px;line-height:1.35;margin:0}
+/* collegamento */
+#conn{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;background:radial-gradient(circle at 50% 30%,#2a221c,#14110f 70%)}
+#conn .box{width:100%;max-width:480px;padding:24px;display:flex;flex-direction:column;gap:16px}
+#code{font:700 34px var(--f-ui);letter-spacing:.35em;text-transform:uppercase;width:100%;height:60px;padding:0 14px;text-align:center;color:var(--bone);background:var(--plate-2);border:1px solid var(--brass);border-radius:0}
+#connMsg{min-height:1.4em}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1}
+/* plancia */
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);gap:8px;padding:8px}
+@media (orientation:portrait){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
+#mapBox{position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+#map{display:block;touch-action:none;border:1px solid var(--line);background:#1c1714}
+#side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+@media (orientation:portrait){#side{display:grid;grid-template-columns:1fr 1fr;align-content:start}#side>.wide{grid-column:1/-1}}
+.card{padding:10px 12px}
+.card h2{margin:0 0 6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:.04em}
+.mut{color:var(--muted)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:19px;align-items:center}
+.res b{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{height:7px;background:#3a2f27;margin-top:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
+.hero{display:flex;gap:10px;align-items:center}
+.hero img,.q img{image-rendering:pixelated;width:44px;height:44px;flex:none;background:#1c1714;border:1px solid var(--line);object-fit:contain}
+.q{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(217,164,65,.14)}
+.q:first-of-type{border-top:0}
+.q .tx{flex:1;min-width:0}
+.q .nm{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .sm{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .s{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.mon{display:flex;justify-content:space-between;font-size:16px;padding:2px 0}
+.tag{font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line)}
+.tag.ok{color:var(--ok);border-color:rgba(143,209,106,.5)}.tag.no{color:var(--muted)}.tag.dead{color:var(--foe);border-color:rgba(224,80,62,.5)}
+#banner{position:fixed;left:50%;top:10px;transform:translateX(-50%);padding:8px 16px;z-index:4;font-size:18px;letter-spacing:.06em;pointer-events:none}
+#tools{position:absolute;right:6px;top:6px;display:flex;gap:6px}
+#tools button{height:38px;padding:0 10px;font-size:14px;background:rgba(42,34,28,.85)}
+#idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px;color:var(--muted);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="conn">
+  <div class="box plate">
+    <div><div class="eyebrow">Smokestack Symphony</div><h1 data-t="Plancia">Plancia</h1></div>
+    <p class="hint" data-t="intro">Sul tablet dove giochi apri il Menu (o la schermata iniziale) e premi «Secondo schermo»: comparirà un codice di 5 lettere. Scrivilo qui. Serve internet su tutti e due.</p>
+    <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODICE" aria-label="Codice">
+    <div class="row"><button class="primary" id="bGo" type="button" data-t="Collega">Collega</button></div>
+    <p class="hint" id="connMsg" aria-live="polite"></p>
+  </div>
+</div>
+<div id="app" hidden>
+  <div id="mapBox"><canvas id="map" aria-label="Mappa"></canvas>
+    <div id="idle" hidden></div>
+    <div id="tools"><button id="bFull" type="button" aria-label="Schermo intero">⛶</button><button id="bOff" type="button" data-t="Scollega">Scollega</button></div>
+  </div>
+  <div id="side">
+    <div class="card plate wide"><div class="top"><span class="big" id="mapName">—</span><span class="big" id="clock">0:00</span></div><div class="mut" id="matchup"></div></div>
+    <div class="card plate"><h2 data-t="Risorse">Risorse</h2><div class="res" id="res"></div></div>
+    <div class="card plate"><h2 data-t="Eroe">Eroe</h2><div id="hero" class="hero"></div></div>
+    <div class="card plate"><h2 data-t="Giorno e notte">Giorno e notte</h2><div id="dn" class="big"></div><div id="dnL" class="mut"></div></div>
+    <div class="card plate"><h2 data-t="Meteo">Meteo</h2><div id="met"></div></div>
+    <div class="card plate wide"><h2 data-t="Produzione">Produzione</h2><div id="queue"></div></div>
+    <div class="card plate wide"><h2 data-t="Mostri">Mostri</h2><div id="mons"></div></div>
+  </div>
+</div>
+<div id="banner" class="plate" hidden></div>
+<script>
+"use strict";
+/* ---------- lingua: quella del gioco (arriva col primo messaggio), prima quella del browser ---------- */
+const EN={'Plancia':'Command board','intro':'On the tablet you play on, open the Menu (or the start screen) and press «Second screen»: a 5-letter code appears. Type it here. Both need internet.',
+  'Collega':'Connect','Scollega':'Disconnect','Risorse':'Resources','Eroe':'Hero','Giorno e notte':'Day and night','Meteo':'Weather','Produzione':'Production','Mostri':'Monsters',
+  'CODICE':'CODE','Il codice ha 5 lettere.':'The code has 5 letters.','Carico il collegamento…':'Loading the connection…','Mi collego…':'Connecting…',
+  'Non riesco a caricare il collegamento: controlla internet.':'Cannot load the connection: check the internet.','Non riesco a raggiungere il server del collegamento: controlla internet.':'Cannot reach the connection server: check the internet.',
+  'Nessun gioco con questo codice: controlla che sul tablet del gioco sia aperto «Secondo schermo».':'No game with this code: check that «Second screen» is open on the game tablet.',
+  'Collegamento perso: mi ricollego…':'Connection lost: reconnecting…','Collegato':'Connected','Aspetto la partita: sul tablet del gioco premi «Inizia la partita».':'Waiting for the match: press «Start match» on the game tablet.',
+  'Disegno la mappa…':'Drawing the map…','Popolazione':'Population','Livello':'Level','Esercito':'Army','Lavoratori':'Workers','Giorno':'Day','Notte':'Night','Notte tra {0}':'Night in {0}','Giorno tra {0}':'Day in {0}',
+  'Sereno':'Clear','ancora {0}':'{0} left','{0} tra {1}':'{0} in {1}','Niente altro in arrivo':'Nothing else coming','Nessuna produzione in corso':'Nothing in production',
+  'vivo':'alive','In addestramento':'In training','Morto: rinasce dalla base a metà prezzo':'Dead: reborn from the base at half price','Non ancora addestrato (base al livello 2)':'Not trained yet (base at level 2)',
+  'qui':'here','ritirato':'away','morto':'dead','di giorno':'by day','di notte':'by night','lato nord':'north side','lato sud':'south side','Nessun mostro su questa mappa':'No monsters on this map',
+  'In pausa':'Paused','Partita finita':'Match over','In coda: {0}':'Queued: {0}','Edificio':'Building','In costruzione':'Under construction','tocca per vederlo':'tap to view',
+  'smog':'Smog','pioggia':'Rain','acida':'Acid rain','cenere':'Ash fall','neve':'Snow','temporale':'Thunderstorm','vs':'vs'};
+let LANG=(()=>{try{const l=localStorage.getItem('ss_lang');if(l==='it'||l==='en')return l;}catch(e){}return /^it\b/i.test(navigator.language||'')?'it':'en';})();
+const IT_MET={smog:'Smog',pioggia:'Pioggia',acida:'Pioggia acida',cenere:'Pioggia di cenere',neve:'Neve',temporale:'Temporale'};
+function T(s){return LANG==='en'&&EN[s]!==undefined?EN[s]:s;}
+function Tf(s){const a=arguments;return T(s).replace(/\{(\d)\}/g,(m,i)=>a[+i+1]);}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-t]').forEach(e=>{const k=e.getAttribute('data-t');e.textContent=k==='intro'?(LANG==='en'?EN.intro:INTRO_IT):T(k);});$('#code').placeholder=T('CODICE');}
+const $=s=>document.querySelector(s);const INTRO_IT=$('[data-t=intro]').textContent;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function mmss(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+applyLang();
+
+/* ---------- collegamento ---------- */
+const NET_LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',PFX='smokestack-scr-';
+const S={peer:null,conn:null,code:'',want:false,retryT:null,lastRx:0,map:null,mapParts:null,st:null,fog:null,nodes:[],ico:{},icoAsk:new Set(),pos:new Map(),stT:0,camSent:0,tap:null,wake:null};
+function libLoad(){return new Promise((ok,ko)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src=NET_LIB;s.onload=()=>ok();s.onerror=()=>ko();document.head.appendChild(s);});}
+function connMsg(s){$('#connMsg').textContent=s;}
+function banner(s){const b=$('#banner');if(!s){b.hidden=true;return;}b.textContent=s;b.hidden=false;}
+async function go(){const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');$('#code').value=c;if(c.length!==5){connMsg(T('Il codice ha 5 lettere.'));return;}
+  S.code=c;S.want=true;try{localStorage.setItem('ss_plancia',c);}catch(e){}connMsg(T('Carico il collegamento…'));
+  try{await libLoad();}catch(e){connMsg(T('Non riesco a caricare il collegamento: controlla internet.'));return;}
+  if(!S.peer||S.peer.destroyed){const p=new Peer(Object.assign({debug:1},window.__NETCFG||{}));S.peer=p;
+    p.on('open',()=>dial());
+    p.on('disconnected',()=>{if(S.peer===p&&!p.destroyed)setTimeout(()=>{if(S.peer===p&&!p.destroyed&&p.disconnected)p.reconnect();},1500);});
+    p.on('error',e=>{if(e.type==='peer-unavailable'){if(!S.conn||!S.conn.open){if($('#app').hidden)connMsg(T('Nessun gioco con questo codice: controlla che sul tablet del gioco sia aperto «Secondo schermo».'));retry();}}
+      else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){if($('#app').hidden)connMsg(T('Non riesco a raggiungere il server del collegamento: controlla internet.'));retry();}});}
+  else if(S.peer.open)dial();}
+function dial(){if(!S.want||!S.peer||S.peer.destroyed||S.peer.disconnected)return;if($('#app').hidden)connMsg(T('Mi collego…'));
+  const c=S.peer.connect(PFX+S.code,{reliable:true,serialization:'json'});bind(c);}
+function retry(){if(!S.want)return;clearTimeout(S.retryT);S.retryT=setTimeout(dial,3000);}
+function bind(c){if(S.conn&&S.conn!==c){try{S.conn.close();}catch(e){}}S.conn=c;
+  c.on('open',()=>{if(S.conn!==c)return;S.lastRx=performance.now();$('#conn').hidden=true;$('#app').hidden=false;banner('');resize();wakeOn();send({t:'map'});});
+  c.on('data',d=>{if(S.conn!==c)return;S.lastRx=performance.now();let m=d;if(typeof d==='string'){try{m=JSON.parse(d);}catch(e){return;}}rx(m);});
+  c.on('close',()=>{if(S.conn!==c)return;S.conn=null;if(S.want){banner(T('Collegamento perso: mi ricollego…'));retry();}});
+  c.on('error',()=>{});}
+function send(m){const c=S.conn;if(c&&c.open){try{c.send(JSON.stringify(m));}catch(e){}}}
+function stop(){S.want=false;clearTimeout(S.retryT);if(S.conn){try{S.conn.close();}catch(e){}}S.conn=null;if(S.peer){try{S.peer.destroy();}catch(e){}}S.peer=null;
+  try{localStorage.removeItem('ss_plancia');}catch(e){}$('#app').hidden=true;$('#conn').hidden=false;banner('');connMsg('');}
+/* il gioco manda un "ping" ogni 2 s: senza notizie per 6 s il collegamento e' perso (tablet del gioco spento o in background) */
+setInterval(()=>{if(!S.want)return;if(S.conn&&S.conn.open){send({t:'pong'});if(performance.now()-S.lastRx>6000){banner(T('Collegamento perso: mi ricollego…'));try{S.conn.close();}catch(e){}S.conn=null;retry();}}},2000);
+/* lo schermo resta acceso mentre la plancia e' collegata */
+async function wakeOn(){try{if('wakeLock' in navigator&&!S.wake){S.wake=await navigator.wakeLock.request('screen');S.wake.addEventListener('release',()=>{S.wake=null;});}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.want)wakeOn();if(S.want&&(!S.conn||!S.conn.open))dial();}});
+
+/* ---------- messaggi dal gioco ---------- */
+function rx(m){if(!m||typeof m!=='object')return;
+  if(m.t==='hi'){if(m.lang==='it'||m.lang==='en'){LANG=m.lang;applyLang();}}
+  else if(m.t==='idle'){S.map=null;S.st=null;S.pos.clear();showIdle(T('Aspetto la partita: sul tablet del gioco premi «Inizia la partita».'));}
+  else if(m.t==='map'){S.mapParts={id:m.id,n:m.parts,got:0,d:new Array(m.parts),info:m};S.pos.clear();S.fog=null;showIdle(T('Disegno la mappa…'));}
+  else if(m.t==='mp'){const P=S.mapParts;if(!P||P.id!==m.id||P.d[m.i]!==undefined)return;P.d[m.i]=m.d;P.got++;
+    if(P.got===P.n){const img=new Image();img.onload=()=>{S.map=Object.assign({},P.info,{img});S.mapParts=null;setupFog();showIdle('');resize();};img.src=P.d.join('');}}
+  else if(m.t==='st'){stIn(m);}
+  else if(m.t==='fog'){fogIn(m.d);}
+  else if(m.t==='nod'){S.nodes=m.L||[];}
+  else if(m.t==='ico'){const im=new Image();im.src=m.u;S.ico[m.k+m.tc]=im;S.icoUrl[m.k+m.tc]=m.u;S.panelDirty=true;}}
+S.icoUrl={};
+function showIdle(s){const e=$('#idle');e.textContent=s;e.hidden=!s;}
+function icoUrl(k,tc){const id=k+tc;if(S.icoUrl[id])return S.icoUrl[id];if(!S.icoAsk.has(id)){S.icoAsk.add(id);send({t:'ico',k,team:tc});}return '';}
+/* posizioni: si scorre dolcemente dalla posizione vecchia alla nuova nei 250 ms tra due messaggi */
+function stIn(m){const t=performance.now(),P=S.pos,seen=new Set();
+  for(const u of m.U){const id=u[0];seen.add(id);let p=P.get(id);if(!p){p={x0:u[3],z0:u[4],x1:u[3],z1:u[4]};P.set(id,p);}else{const c=lerpP(p,t);p.x0=c[0];p.z0=c[1];p.x1=u[3];p.z1=u[4];}p.t0=t;p.u=u;}
+  for(const id of P.keys())if(!seen.has(id))P.delete(id);S.st=m;S.stT=t;panel();}
+function lerpP(p,t){const k=Math.min(1,(t-(p.t0||0))/260);return [p.x0+(p.x1-p.x0)*k,p.z0+(p.z1-p.z0)*k];}
+/* nebbia: 2 caselle per byte, 16 livelli (0 = mai visto, 15 = visto adesso). Come la minimappa del gioco, ma il "mai visto" non e' nero pieno:
+   si intravede la forma del terreno (la mappa e' simmetrica e la conoscono tutti e due), mai unita' o edifici nemici. */
+let fogC=null,fogG=null,fogIm=null;
+function setupFog(){const M=S.map;fogC=document.createElement('canvas');fogC.width=M.gw;fogC.height=M.gh;fogG=fogC.getContext('2d');fogIm=fogG.createImageData(M.gw,M.gh);S.fog=null;}
+function fogIn(b64){if(!fogIm)return;if(!b64){S.fog=null;return;}const s=atob(b64),n=S.map.gw*S.map.gh,D=fogIm.data;
+  for(let k=0;k<n;k++){const by=s.charCodeAt(k>>1),q=(k&1)?(by&15):(by>>4),v=q*17;D[k*4]=12;D[k*4+1]=9;D[k*4+2]=7;D[k*4+3]=v>=128?Math.round((255-v)/127*110):Math.round(215-v/128*105);}
+  fogG.putImageData(fogIm,0,0);S.fog=1;}
+
+/* ---------- mappa ---------- */
+const cv=$('#map'),g=cv.getContext('2d');let VW=0,VH=0,DPR=1;
+function resize(){const box=$('#mapBox'),M=S.map,ar=M?M.WX/M.WZ:4/3;let w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+  if(w/h>ar)w=h*ar;else h=w/ar;DPR=Math.min(2,window.devicePixelRatio||1);cv.style.width=Math.floor(w)+'px';cv.style.height=Math.floor(h)+'px';
+  cv.width=Math.floor(w*DPR);cv.height=Math.floor(h*DPR);VW=cv.width;VH=cv.height;}
+addEventListener('resize',()=>setTimeout(resize,50));
+const NEU='#b58cff';
+function W2S(x,z){const M=S.map;return [(x-M.X0)/M.WX*VW,(z-M.Z0)/M.WZ*VH];}
+function draw(){requestAnimationFrame(draw);const M=S.map;if(!M||!VW||$('#app').hidden)return;
+  const now=performance.now();if(now-(draw.t||0)<33)return;draw.t=now;/* ~30 al secondo bastano */
+  const sc=VW/M.WX;g.imageSmoothingEnabled=true;g.drawImage(M.img,0,0,VW,VH);
+  /* giacimenti */
+  for(const n of S.nodes){const [X,Y]=W2S(n[1],n[2]);g.fillStyle=(M.ncol&&M.ncol[n[0]])||'#ddd';g.fillRect(X-sc*.5,Y-sc*.5,sc,sc);}
+  /* nebbia */
+  if(S.fog&&fogC){g.save();const [x0,y0]=W2S(M.gox,M.goz),[x1,y1]=W2S(M.gox+M.gw,M.goz+M.gh);g.drawImage(fogC,x0,y0,x1-x0,y1-y0);g.restore();}
+  const st=S.st;if(!st)return;const col=c=>c===0?M.col[0]:c===1?M.col[1]:NEU;
+  /* blocchi sui ponti */
+  for(const k of st.K){const [X,Y]=W2S(k[0],k[1]);g.fillStyle=k[2]?'#5a4a40':'#b9a888';g.fillRect(X-sc*1.6,Y-sc*1.1,sc*3.2,sc*2.2);g.strokeStyle='#140f0c';g.lineWidth=Math.max(1,DPR);g.strokeRect(X-sc*1.6,Y-sc*1.1,sc*3.2,sc*2.2);}
+  /* edifici */
+  for(const b of st.B){const [X,Y]=W2S(b[3],b[4]),s=Math.max(4*DPR,b[5]*2*sc*.85);g.globalAlpha=b[7]?1:.55;g.fillStyle=col(b[2]);g.fillRect(X-s/2,Y-s/2,s,s);g.globalAlpha=1;
+    g.strokeStyle=b[8]?'#fff3d6':'#140f0c';g.lineWidth=(b[8]?2:1.2)*DPR;g.strokeRect(X-s/2,Y-s/2,s,s);
+    if(b[6]<100){g.fillStyle='#140f0c';g.fillRect(X-s/2,Y+s/2+1.5*DPR,s,3*DPR);g.fillStyle=b[6]>50?'#8fd16a':b[6]>25?'#e8b04a':'#e0503e';g.fillRect(X-s/2,Y+s/2+1.5*DPR,s*b[6]/100,3*DPR);}}
+  /* unita' */
+  const t=performance.now();
+  for(const [id,p] of S.pos){const u=p.u,[x,z]=lerpP(p,t),[X,Y]=W2S(x,z),f=u[6];let r=(f&1?1.15:f&16?.55:.75)*sc;r=Math.max(r,(f&16?1.6:2.2)*DPR);
+    if(f&4)r*=1.5;if(f&32)r=Math.max(r,1.4*sc);
+    g.beginPath();g.arc(X,Y,r,0,Math.PI*2);g.fillStyle=f&8?'#ffffff':col(u[2]);g.fill();g.lineWidth=Math.max(1,.8*DPR);g.strokeStyle='#140f0c';g.stroke();
+    if(f&2){g.beginPath();g.arc(X,Y,r+2.5*DPR,0,Math.PI*2);g.strokeStyle='rgba(239,227,207,.75)';g.stroke();}
+    if(f&4){g.beginPath();g.arc(X,Y,r+3*DPR,0,Math.PI*2);g.strokeStyle=col(u[2]);g.lineWidth=2*DPR;g.stroke();}}
+  /* visuale del gioco */
+  if(st.view){g.beginPath();st.view.forEach((p,i)=>{const [X,Y]=W2S(p[0],p[1]);if(i)g.lineTo(X,Y);else g.moveTo(X,Y);});g.closePath();g.strokeStyle='rgba(239,227,207,.9)';g.lineWidth=1.5*DPR;g.stroke();}
+  /* dove ho toccato */
+  if(S.tap&&t-S.tap.t<600){const k=(t-S.tap.t)/600,[X,Y]=W2S(S.tap.x,S.tap.z);g.beginPath();g.arc(X,Y,(6+18*k)*DPR,0,Math.PI*2);g.strokeStyle='rgba(143,209,106,'+(1-k)+')';g.lineWidth=2*DPR;g.stroke();}}
+requestAnimationFrame(draw);
+/* tocco sulla mappa: la visuale del gioco va li' (anche trascinando il dito) */
+function camAt(e,force){const M=S.map;if(!M)return;const r=cv.getBoundingClientRect(),x=M.X0+(e.clientX-r.left)/r.width*M.WX,z=M.Z0+(e.clientY-r.top)/r.height*M.WZ;
+  const t=performance.now();if(!force&&t-S.camSent<90)return;S.camSent=t;S.tap={x,z,t};send({t:'cam',x:Math.round(x*10)/10,z:Math.round(z*10)/10});}
+let drag=false;
+cv.addEventListener('pointerdown',e=>{drag=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}camAt(e,true);});
+cv.addEventListener('pointermove',e=>{if(drag)camAt(e,false);});
+cv.addEventListener('pointerup',e=>{if(drag)camAt(e,true);drag=false;});cv.addEventListener('pointercancel',()=>{drag=false;});
+function camTo(x,z){S.tap={x,z,t:performance.now()};send({t:'cam',x,z});}
+
+/* ---------- pannelli (si aggiornano a ogni messaggio, 4 volte al secondo) ---------- */
+function setH(sel,h){const e=$(sel);if(e._h!==h){e.innerHTML=h;e._h=h;}}
+function metName(k){return LANG==='en'?T(k):(IT_MET[k]||k);}
+function panel(){const st=S.st,M=S.map;if(!st||!M)return;
+  setH('#mapName',esc(M.name));setH('#clock',(st.end?esc(T('Partita finita')):st.sp===0||st.paused?esc(T('In pausa'))+' · ':'')+(st.end?'':mmss(st.now)));
+  setH('#matchup',M.race?esc(M.race.name)+' '+esc(T('vs'))+' '+esc(M.foe?M.foe.name:'?'):'');
+  const me=st.me,R=M.race||{};
+  setH('#res',me?('<span><i class="dot" style="background:'+esc(R.pc)+'"></i>'+esc(R.p)+'</span><b>'+me.p+'</b>'+(R.s?'<span><i class="dot" style="background:'+esc(R.sc)+'"></i>'+esc(R.s)+'</span><b>'+me.s+'</b>':'')+
+    '<span>'+esc(T('Popolazione'))+'</span><b'+(me.pop>=me.cap?' style="color:var(--foe)"':'')+'>'+me.pop+'/'+me.cap+'</b><span>'+esc(T('Livello'))+'</span><b>'+me.lv+'</b>'+
+    '<span>'+esc(T('Esercito'))+'</span><b>'+me.army+'</b><span>'+esc(T('Lavoratori'))+'</span><b>'+me.work+'</b>'):'');
+  /* eroe */
+  const h=st.hero;if(h){const u=icoUrl(h.k,0),txt=h.st==='vivo'?'<div class="bar"><i style="width:'+Math.round(h.hp/h.mx*100)+'%"></i></div><div class="mut">'+h.hp+' / '+h.mx+' · '+esc(T('tocca per vederlo'))+'</div>':
+      '<div class="mut">'+esc(T(h.st==='coda'?'In addestramento':h.st==='morto'?'Morto: rinasce dalla base a metà prezzo':'Non ancora addestrato (base al livello 2)'))+'</div>';
+    setH('#hero',(u?'<img alt="" src="'+u+'">':'')+'<div style="flex:1;min-width:0"><div style="font-size:19px">'+esc(h.n)+'</div>'+txt+'</div>');
+    $('#hero').onclick=h.st==='vivo'?()=>camTo(h.x,h.z):null;}else setH('#hero','<div class="mut">—</div>');
+  /* giorno e notte */
+  setH('#dn',st.dn.n?'☾ '+esc(T('Notte')):'☀ '+esc(T('Giorno')));setH('#dnL',esc(Tf(st.dn.n?'Giorno tra {0}':'Notte tra {0}',mmss(st.dn.left))));
+  /* meteo */
+  const mt=st.met;setH('#met',mt?('<div style="font-size:19px">'+(mt.cur?esc(metName(mt.cur))+' <span class="mut">· '+esc(Tf('ancora {0}',mmss(mt.curLeft)))+'</span>':esc(T('Sereno')))+'</div>'+
+    '<div class="mut">'+(mt.next?esc(Tf('{0} tra {1}',metName(mt.next),mmss(mt.in))):esc(T('Niente altro in arrivo')))+'</div>'):'');
+  /* produzione */
+  setH('#queue',st.Q.length?st.Q.map((q,i)=>{const u=q.u?icoUrl(q.u,0):'';const p=Math.max(0,Math.min(1,q.p||0));
+    return '<div class="q" data-i="'+i+'">'+(u?'<img alt="" src="'+u+'">':'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">')+'<div class="tx"><div class="nm">'+esc(q.k==='build'?q.b:q.w)+'</div><div class="sm">'+esc(q.k==='build'?T('In costruzione'):q.b)+(q.n>1?' · '+esc(Tf('In coda: {0}',q.n-1)):'')+'</div><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div></div><div class="s">'+mmss(q.s)+'</div></div>';}).join(''):'<div class="mut">'+esc(T('Nessuna produzione in corso'))+'</div>');
+  $('#queue').onclick=e=>{const el=e.target.closest('.q');if(!el)return;const q=S.st.Q[+el.dataset.i];if(q)camTo(q.x,q.z);};
+  /* mostri */
+  setH('#mons',st.M.length?st.M.map(m=>'<div class="mon"><span>'+esc(m.n)+' <span class="mut">· '+esc(T(m.night?'di notte':'di giorno'))+'</span></span><span class="tag '+(m.st==='qui'?'ok':m.st==='morto'?'dead':'no')+'">'+esc(T(m.st==='via'?'ritirato':m.st))+'</span></div>').join(''):'<div class="mut">'+esc(T('Nessun mostro su questa mappa'))+'</div>');}
+
+/* ---------- pulsanti ---------- */
+$('#bGo').addEventListener('click',go);
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+$('#bOff').addEventListener('click',stop);
+$('#bFull').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}});
+/* all'apertura si ricollega da solo all'ultimo codice usato */
+try{const c=localStorage.getItem('ss_plancia');if(c&&/^[A-Z]{5}$/.test(c)){$('#code').value=c;go();}}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* per le prove automatiche */
+window.__P=S;
+</script>
+</body>
+</html>
