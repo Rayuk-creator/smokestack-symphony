@@ -4373,10 +4373,23 @@ function lineClear(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az);const n=Math.cei
 /* casella libera piu' vicina; prima si cercano quelle alla stessa quota del punto (altrimenti un edificio sul ciglio di un
    altopiano manderebbe le unita' sotto la scogliera, da dove non lo vedono) */
 function nearestFree(k){const ci=k%GW,cj=(k/GW)|0,h0=CELLH[k]>=99?-1:CELLH[k];let any=-1;for(let r=1;r<10;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=ci+di,j=cj+dj;if(i<0||j<0||i>=GW||j>=GH)continue;const n=j*GW+i;if(!grid[n]){if(h0<0||Math.abs(CELLH[n]-h0)<.6)return n;if(any<0)any=n;}}return any;}
+/* PRIMO PASSO DA UNA CASELLA CHIUSA (5 dic, punto 2 dell'utente): un'unita' appoggiata a un ostacolo sta spesso su una casella che la griglia segna
+   chiusa (centro entro r + 0,25, la fisica la lascia a r + 0,29). Prima la strada partiva dalla casella libera piu' vicina "a griglia" (nearestFree),
+   anche se per arrivarci in linea retta bisognava passare dentro l'ostacolo o nella "V" tra due ostacoli: l'unita' restava premuta contro.
+   Ora si prende la casella libera piu' vicina (stesso piano, entro 4) che si raggiunge in linea retta dal punto vero dell'unita' senza entrare
+   in nessun ostacolo piu' a fondo di dove si parte (cerchi veri come lineClearS, un punto ogni 0,1; terreno e bordo dalla griglia del terreno).
+   Se nessuna va bene, quella di sempre. */
+function exitFree(sx,sz,s){if(gridSV!==GRIDV)buildGridS();const ci=s%GW,cj=(s/GW)|0,h0=CELLH[s]>=99?-1:CELLH[s];const C=[];
+  for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=GW||j>=GH)continue;const n=j*GW+i;if(grid[n])continue;const x=GOX+i+.5,z=GOZ+j+.5;C.push({n,x,z,d:Math.hypot(x-sx,z-sz),same:h0<0||Math.abs(CELLH[n]-h0)<.6});}
+  C.sort((a,b)=>(b.same-a.same)||a.d-b.d);
+  const ok=(bx,bz)=>{const d=Math.hypot(bx-sx,bz-sz),n=Math.max(1,Math.ceil(d/.1));for(let k=1;k<=n;k++){const t=k/n,x=sx+(bx-sx)*t,z=sz+(bz-sz)*t,kk=gidx(x,z);if(kk<0||TMASK[kk]||Math.abs(x)>MAP.X||Math.abs(z)>MAP.Z)return false;
+      const i=Math.floor(x-GOX),j=Math.floor(z-GOZ);for(let q=SBH[j*GW+i];q>=0;q=SBN[q]){const ox=SBO[q*3],oz=SBO[q*3+1],d2=(x-ox)**2+(z-oz)**2;if(d2>=SBO[q*3+2])continue;if(d2<(sx-ox)**2+(sz-oz)**2-.01)return false;}}return true;};
+  let tests=0;for(const c of C){if(c.d>4.5)continue;if(++tests>24)break;if(ok(c.x,c.z))return c.n;}
+  return nearestFree(s);}
 const HP={a:[],f:[],push(i,f){const a=this.a,F=this.f;a.push(i);F.push(f);let c=a.length-1;while(c>0){const p=(c-1)>>1;if(F[p]<=F[c])break;[a[p],a[c]]=[a[c],a[p]];[F[p],F[c]]=[F[c],F[p]];c=p;}},
   pop(){const a=this.a,F=this.f;const top=a[0];const li=a.pop(),lf=F.pop();if(a.length){a[0]=li;F[0]=lf;let c=0;for(;;){const l=c*2+1,r=l+1;let m=c;if(l<a.length&&F[l]<F[m])m=l;if(r<a.length&&F[r]<F[m])m=r;if(m===c)break;[a[m],a[c]]=[a[c],a[m]];[F[m],F[c]]=[F[c],F[m]];c=m;}}return top;},clear(){this.a.length=0;this.f.length=0;}};
 const NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-function findPath(sx,sz,tx,tz,rt){let s=gidx(sx,sz),t=gidx(tx,tz);if(s<0||t<0)return null;if(grid[t])t=nearestFree(t);if(grid[s])s=nearestFree(s);if(s<0||t<0)return null;
+function findPath(sx,sz,tx,tz,rt){let s=gidx(sx,sz),t=gidx(tx,tz);if(s<0||t<0)return null;if(grid[t])t=nearestFree(t);if(grid[s])s=exitFree(sx,sz,s);if(s<0||t<0)return null;
   searchId++;HP.clear();const tI=t%GW,tJ=(t/GW)|0;const H=k=>{const di=Math.abs(k%GW-tI),dj=Math.abs(((k/GW)|0)-tJ);return Math.max(di,dj)+.414*Math.min(di,dj);};
   seen[s]=searchId;gScore[s]=0;came[s]=-1;HP.push(s,H(s));let exp=0;
   while(HP.a.length){const c=HP.pop();if(closedA[c]===searchId)continue;closedA[c]=searchId;if(c===t)break;if(++exp>44000)return null; /* era 30000 con la mappa piccola (caselle +45%) */const ci=c%GW,cj=(c/GW)|0;
@@ -5167,8 +5180,21 @@ function aiUpdate(tm,dt){tm.aiT-=dt;if(tm.aiT>0)return;tm.aiT=.7*(tm.think||1);c
   /* 11 novembre (prova di fisica, blocchi): anche le unita' lontane da casa senza ordini rompono il blocco se il bersaglio e' oltre un passaggio chiuso;
      prima andavano dritte verso il bersaglio irraggiungibile (nessuna strada, contro la riva, sblocchi a ripetizione) */
   else A.forEach(u=>{if(u.target||u.order)return;if(Math.hypot(u.pos.x-home.x,u.pos.z-home.z)>24){const tgt=aiTarget(t,u.pos);if(tgt){const br=aiBlockPick(u.pos,tgt);u.order=br?{kind:'attack',ent:br}:{kind:'amove',x:tgt.pos.x,z:tgt.pos.z};}}
-    else{const f=L2W(t,(u.id%7-3)*1.7,(isShooter(u.T)?-9:-12)-(u.id%3)*1.4);if(Math.hypot(u.pos.x-f.x,u.pos.z-f.z)>3)u.order={kind:'amove',x:f.x,z:f.z};}});
+    else{const f=L2W(t,(u.id%7-3)*1.7,(isShooter(u.T)?-9:-12)-(u.id%3)*1.4);if(Math.hypot(u.pos.x-f.x,u.pos.z-f.z)>3){const g=guardSpot(u,f);if(Math.hypot(u.pos.x-g.x,u.pos.z-g.z)>3)u.order={kind:'amove',x:g.x,z:g.z};}}});
   aiShooters(A);}
+/* POSTI DI GUARDIA (5 dic, punto 1 dell'utente): le unita' dell'IA senza ordini vanno a un posto fisso davanti alla base (sopra). Nessuno controllava
+   che il posto fosse libero: gli edifici costruiti dopo lo coprono spesso (Valley seme 12345, Cogborn-Submariner: 66 ordini su 114 su caselle chiuse,
+   per esempio tra Dry Dock, Kelp Nursery e Hydro Jet). L'unita' spingeva contro l'edificio, dopo ~9 s l'ordine veniva annullato e l'IA lo ridava uguale.
+   Ora: se il posto e' libero e c'e' la strada resta quello di sempre; altrimenti il posto libero e raggiungibile piu' vicino (entro 8, stesso piano,
+   al massimo 12 strade provate). La scelta si ricorda 15 s (u.gSp). Nessun numero a caso: partite identiche quando i posti vanno bene. */
+function guardSpot(u,f){if(u.T&&u.T.fly)return f;const big=u.ur>=1;const c=u.gSp;
+  if(c&&c.fx===f.x&&c.fz===f.z&&now<c.t&&spotFree(c.x,c.z,big))return c;
+  const reach=(x,z)=>{if(!spotFree(x,z,big))return false;const p=big?findPathB(u.pos.x,u.pos.z,x,z):findPath(u.pos.x,u.pos.z,x,z);if(!p||!p.length)return false;const w=p[p.length-1];return Math.hypot(w.x-x,w.z-z)<.6;};
+  let g=null;if(reach(f.x,f.z))g={x:f.x,z:f.z};
+  else{let kc=gidx(f.x,f.z);if(kc>=0){if(grid[kc]){const q=nearestFree(kc);if(q>=0)kc=q;}const hc=CELLH[kc];const cand=[];
+    for(let dj=-12;dj<=12;dj++)for(let di=-12;di<=12;di++){const x=f.x+di*.7,z=f.z+dj*.7,d=Math.hypot(x-f.x,z-f.z);if(d<=8)cand.push({x,z,d});}cand.sort((a,b)=>a.d-b.d);
+    let tests=0;for(const q of cand){const k=gidx(q.x,q.z);if(k<0||!spotFree(q.x,q.z,big)||Math.abs(CELLH[k]-hc)>=LH*.5)continue;if(++tests>12)break;if(reach(q.x,q.z)){g={x:q.x,z:q.z};break;}}}}
+  if(!g)g={x:f.x,z:f.z};u.gSp={fx:f.x,fz:f.z,x:g.x,z:g.z,t:now+15};return u.gSp;}
 /* 4 novembre: mira dei tiratori dell'IA: quando restano senza bersaglio, se a tiro c'e' un soldato sotto meta' vita scelgono il piu' ferito; altrimenti il piu' vicino. Non cambiano mai bersaglio mentre sparano. Vita in percentuale, cosi' nessuna razza e' svantaggiata; lavoratori esclusi */
 function aiFinishPick(u){let best=null,bq=.5;for(const v of units){if(v.dead||v.team===u.team||v.T.worker||monIgnored(u,v)||airSafe(u,v))continue;const q=v.hp/v.maxhp;if(q>=bq)continue;const d=d2(u,v);if(d>rangeTo(u,v)||(u.T.minRng&&d<u.T.minRng)||!tvSeesU(u.team,v))continue;bq=q;best=v;}return best;}
 /* 4 novembre: l'IA mette i tiratori dietro il proprio corpo a corpo in azione, a una distanza che dipende dalla gittata; senza corpo a corpo vicino riprendono la marcia */
