@@ -414,6 +414,7 @@ const EN={
   'Dati copiati: incollali nella chat.':'Data copied to the clipboard.',
   'Grafica ripristinata.':'Graphics restored.',
   'La grafica del dispositivo non riparte: se resta vuota, ricarica la pagina.':'The device graphics did not come back: if the screen stays empty, reload the page.',
+  'Terreno nero: {0} volte · riparato: {1} · luce del terreno: {2}':'Black ground: {0} times · repaired: {1} · ground light: {2}',
   'Grafica persa: {0} volte · restituita: {1} · ricreata: {2} · non riuscita: {3}':'Graphics lost: {0} times · returned: {1} · recreated: {2} · failed: {3}',
   /* pannello prestazioni */
   'Scheda grafica: {0}':'Graphics card: {0}','Schermo: {0} x {1} (densita\' {2})':'Screen: {0} x {1} (pixel ratio {2})','Disegno a: {0} x {1} pixel ({2}%)':'Rendering at: {0} x {1} pixels ({2}%)',
@@ -6249,7 +6250,7 @@ function frame(ts){if(SCR_PL)return; /* plancia aperta su questo dispositivo (sc
   updateLightPool(rdt);shadowTick();CONTACT.update(scene,rdt);
   const tL1=performance.now();render();const tL2=performance.now();PERF.logic+=(tL1-tL0-PERF.logic)*.05;PERF.draw+=(tL2-tL1-PERF.draw)*.05;
   perfT-=rdt;if(perfT<=0){perfT=.5;if(showFps&&gameOn)fpsBox();if(!$('#perf').hidden)perfInfo();}
-  glTick();requestAnimationFrame(frame);}
+  glTick();terrTick(rdt);requestAnimationFrame(frame);}
 /* ---------- grafica persa (15 novembre, segnalazione dell'utente) ----------
    Durante una chiamata sul telefono Android la partita in multiplayer si e' riallineata ma il disegno e' rimasto vuoto (si vedeva lo sfondo
    della pagina): il telefono si era ripreso la grafica (WebGL "context lost") e non l'ha restituita. Se la restituisce, Three.js ricarica tutto
@@ -6258,16 +6259,48 @@ function frame(ts){if(SCR_PL)return; /* plancia aperta su questo dispositivo (sc
    si riprova ogni 7,5 s e un messaggio dice di ricaricare la pagina. I conti stanno nel pannello Prestazioni. */
 const GLW={lost:0,rest:0,rebuilt:0,fail:0,lostAt:0,visAt:0};
 function glWatch(c){c.addEventListener('webglcontextlost',e=>{e.preventDefault();GLW.lost++;GLW.lostAt=performance.now();GLW.visAt=0;},false);
-  c.addEventListener('webglcontextrestored',()=>{GLW.rest++;GLW.lostAt=0;GLW.visAt=0;selDirty=true;miniT=0;},false);}/* restituita: Three.js ricarica tutto da solo */
+  c.addEventListener('webglcontextrestored',()=>{GLW.rest++;if(typeof TPR!=='undefined'){TPR.rt=null;terrRecheck();}GLW.lostAt=0;GLW.visAt=0;selDirty=true;miniT=0;},false);}/* restituita: Three.js ricarica tutto da solo */
 function glAfter(){scene.traverse(o=>{if(o.isLight&&o.shadow&&o.shadow.map)o.shadow.map=null;});applyQuality();selDirty=true;miniT=0;}
 function glRebuild(){const t=performance.now();GLW.lostAt=0;GLW.visAt=0;
   try{const old=canvas,nc=old.cloneNode(false);old.replaceWith(nc);canvas=nc;for(const [ty,f,o] of GL_LISTEN)nc.addEventListener(ty,f,o);
     try{renderer.dispose();}catch(e){}renderer=makeRenderer(nc);glWatch(nc);
     if(renderer.getContext().isContextLost())throw new Error('contesto perso');
-    glAfter();GLW.rebuilt++;toast(LT('Grafica ripristinata.'));}
+    glAfter();GLW.rebuilt++;TPR.rt=null;if(TPR.fix<2)terrRecheck();toast(LT('Grafica ripristinata.'));}
   catch(e){GLW.fail++;GLW.lostAt=t;GLW.visAt=t+5000;toast(LT('La grafica del dispositivo non riparte: se resta vuota, ricarica la pagina.'));}}
 function glTick(){if(!GLW.lostAt||document.hidden)return;const t=performance.now();if(!GLW.visAt)GLW.visAt=t;if(t-GLW.visAt>2500)glRebuild();}
 if(canvas.addEventListener)glWatch(canvas);if(document.addEventListener)document.addEventListener('visibilitychange',()=>{GLW.visAt=0;});
+/* ---------- terreno nero (7 dicembre, segnalazione dell'utente) ----------
+   Sullo smartphone (Adreno 810), nella prima partita subito dopo la reinstallazione, terreno e sfondo sono rimasti neri: si vedevano solo
+   edifici, unita' e la macchia di terra sotto la base. E' l'aspetto esatto che si ottiene quando i disegni del terreno non arrivano alla
+   scheda grafica (provato bloccandone l'invio). Il telefono non lo segnala, quindi il gioco controlla da solo: 1, 4 e 12 secondi dopo
+   l'inizio disegna un riquadro di 16x16 pixel del solo suolo (niente sprite) vicino alla base (senza nebbia, con sfondo nero) e ne misura la luce.
+   Se e' nero rimanda tutti i disegni alla scheda grafica; se resta nero ricrea la grafica come quando il telefono se la riprende (glRebuild).
+   Non tocca la partita. I conti stanno nel pannello Prestazioni. */
+const TPR={rt:null,cam:null,buf:new Uint8Array(16*16*4),times:[1,4,12],k:0,t:1,on:0,last:0,fix:0,black:0,fixed:0,lastLum:-1};
+function terrProbe(){const vt=viewTeam();if(vt<0)return -1;const b=blds.find(e=>!e.dead&&e.team===vt)||units.find(e=>!e.dead&&e.team===vt);if(!b)return -1;
+  if(!TPR.rt){TPR.rt=new THREE.WebGLRenderTarget(16,16,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat});TPR.cam=new THREE.OrthographicCamera(-4,4,4,-4,.5,60);TPR.cam.layers.set(5);}
+  const x=b.pos.x,z=b.pos.z,C=TPR.cam;C.position.set(x,(gy(x,z)||0)+14,z);C.up.set(0,0,-1);C.lookAt(x,gy(x,z)||0,z);C.updateMatrixWorld();
+  const L=[];scene.traverse(o=>{if(o.visible&&((o.isMesh&&!o.isSprite)||o.isLight)){o.layers.enable(5);L.push(o);}}); /* tutto cio' che sta a terra (terreno, pavimenti di Illumina ed Eltehuan, macchie): non gli sprite di unita' ed edifici */
+  const U=FOG.U,wo=U?U.uWarOn.value:0,bg=scene.background,sa=renderer.shadowMap.autoUpdate,sn=renderer.shadowMap.needsUpdate;let lum=-1;
+  try{if(U)U.uWarOn.value=0;scene.background=new THREE.Color(0);renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+    renderer.setRenderTarget(TPR.rt);renderer.render(scene,C);renderer.readRenderTargetPixels(TPR.rt,0,0,16,16,TPR.buf);
+    let t=0;const d=TPR.buf;for(let i=0;i<d.length;i+=4)t+=Math.max(d[i],d[i+1],d[i+2]);lum=t/(d.length/4);}
+  catch(e){lum=-1;}
+  finally{renderer.setRenderTarget(null);if(U)U.uWarOn.value=wo;scene.background=bg;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=sn;L.forEach(o=>o.layers.disable(5));}
+  return lum;}
+/* rimanda alla scheda grafica tutti i disegni della scena (non i fogli dei passaggi di schermo) */
+function terrFix(){const K=['map','emissiveMap','alphaMap','normalMap','bumpMap','lightMap','aoMap','specularMap'];
+  scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{K.forEach(k=>{const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.image)t.needsUpdate=true;});
+    if(m.uniforms)for(const n in m.uniforms){const t=m.uniforms[n].value;if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.image)t.needsUpdate=true;}m.needsUpdate=true;});});}
+function terrRecheck(){TPR.k=0;TPR.t=1;TPR.fix=0;}
+function terrTick(rdt){if(!gameOn){TPR.on=0;return;}if(!TPR.on||now<TPR.last){TPR.on=1;TPR.times=[1,4,12];TPR.k=0;TPR.t=1;TPR.fix=0;}TPR.last=now;
+  if(document.hidden||GLW.lostAt||TPR.k>=TPR.times.length)return;TPR.t-=rdt;if(TPR.t>0)return;
+  const lum=terrProbe();TPR.lastLum=lum;if(lum<0){TPR.t=1;return;}
+  if(lum>=6){if(TPR.fix){TPR.fixed++;TPR.fix=0;}TPR.k++;TPR.t=TPR.k<TPR.times.length?TPR.times[TPR.k]-TPR.times[TPR.k-1]:0;return;}
+  if(!TPR.fix)TPR.black++;TPR.fix++;
+  if(TPR.fix===1){terrFix();TPR.t=.5;}
+  else if(TPR.fix===2){TPR.rt=null;glRebuild();TPR.t=1;}
+  else{TPR.k=TPR.times.length;toast(LT('La grafica del dispositivo non riparte: se resta vuota, ricarica la pagina.'));}}
 /* ---------- pannello prestazioni ---------- */
 function fpsNow(){const a=PERF.ft;if(!a.length)return [0,0,0];let t=0,slow=0,worst=0;for(const x of a){t+=x;if(x>1/28)slow++;if(x>worst)worst=x;}return [a.length/t,slow/a.length,worst];}
 function fpsBox(){const [f]=fpsNow();const e=$('#fpsBox');e.hidden=false;e.textContent=Math.round(f)+' FPS · '+QLV[qLevel].name;}
@@ -6278,7 +6311,8 @@ function perfText(){const [f,slow,worst]=fpsNow();let pt=0;scene.traverse(o=>{if
     LTf('Calcolo del gioco: {0} ms · invio del disegno: {1} ms',PERF.logic.toFixed(1),PERF.draw.toFixed(1)),
     LTf('Disegni per fotogramma: {0} · triangoli: {1} mila',PERF.calls,Math.round(PERF.tris/1000)),LPOOL?LTf('Luci colorate: {0} di {1}',LPOOL.length,pt):LTf('Luci colorate: {0} tutte',pt),
     LTf('Unita\' in campo: {0} · edifici: {1}',units.length,blds.length),
-    LTf('Grafica persa: {0} volte · restituita: {1} · ricreata: {2} · non riuscita: {3}',GLW.lost,GLW.rest,GLW.rebuilt,GLW.fail)].join('\n');}
+    LTf('Grafica persa: {0} volte · restituita: {1} · ricreata: {2} · non riuscita: {3}',GLW.lost,GLW.rest,GLW.rebuilt,GLW.fail),
+    LTf('Terreno nero: {0} volte · riparato: {1} · luce del terreno: {2}',TPR.black,TPR.fixed,Math.round(TPR.lastLum))].join('\n');}
 function perfInfo(){$('#perfText').textContent=perfText();}
 function renderQuality(){const o=[['auto',LT('Automatica'),LT('sceglie da sola')],['alta',QLV.alta.name,LT('tutti gli effetti')],['media',QLV.media.name,LT('meno sfocatura e luci')],['bassa',QLV.bassa.name,LT('per tablet deboli')]];
   const h=o.map(([k,n,i])=>'<button type="button" class="chip" style="--rc:var(--brass)" data-q="'+k+'" aria-pressed="'+(qPref===k)+'"><span class="rn">'+n+'</span><span class="ra">'+i+'</span></button>').join('');
