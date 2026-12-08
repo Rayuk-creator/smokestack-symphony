@@ -2815,7 +2815,18 @@ function decoCanvas(set,i){const key=set+i;if(DECOC[key])return DECOC[key];const
   const R0=S.r[i],d=atob(R0.d),c=mkCanvas(R0.w,R0.h),g=c.getContext('2d'),id=g.createImageData(R0.w,R0.h);
   for(let k=0;k<d.length;k++){const v=d.charCodeAt(k);if(!v)continue;const o=(v-1)*3;id.data[k*4]=PAL[o];id.data[k*4+1]=PAL[o+1];id.data[k*4+2]=PAL[o+2];id.data[k*4+3]=255;}
   g.putImageData(id,0,0);return DECOC[key]=c;}
-function blocked(x,z,r){return BLOCKERS.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+r);}
+/* 8 dic (scatti mentre si sceglie dove costruire): indice per zone degli ostacoli, acceso SOLO mentre si calcolano i quadretti verdi
+   (zonesTick in tocco.js: costruito all'inizio del calcolo, spento alla fine, quindi sempre uguale a BLOCKERS di quel momento).
+   blkNear da' un elenco che contiene di sicuro tutti gli ostacoli entro `rad` (anche qualcuno in piu'): chi lo usa rifa' lo stesso
+   controllo esatto di prima, quindi il risultato non cambia; cambia solo quanti ostacoli si guardano. Spento = tutto BLOCKERS. */
+let BIX=null;
+function blkIndexOn(){const S=4,m=new Map();let maxR=0;const put=(o,x,z)=>{const k=(Math.floor(x/S)+512)*4096+(Math.floor(z/S)+512);let a=m.get(k);if(!a)m.set(k,a=[]);if(a[a.length-1]!==o)a.push(o);};
+  for(const o of BLOCKERS){if(o.r>maxR)maxR=o.r;put(o,o.x,o.z);if(o.pos&&(o.pos.x!==o.x||o.pos.z!==o.z))put(o,o.pos.x,o.pos.z);}BIX={S,m,maxR};}
+function blkIndexOff(){BIX=null;}
+function blkNear(x,z,rad){if(!BIX)return BLOCKERS;const S=BIX.S,out=[],seen=new Set();
+  for(let i=Math.floor((x-rad)/S);i<=Math.floor((x+rad)/S);i++)for(let j=Math.floor((z-rad)/S);j<=Math.floor((z+rad)/S);j++){const a=BIX.m.get((i+512)*4096+(j+512));if(a)for(const o of a)if(!seen.has(o)){seen.add(o);out.push(o);}}
+  return out;}
+function blocked(x,z,r){return (BIX?blkNear(x,z,r+BIX.maxR):BLOCKERS).some(b=>Math.hypot(b.x-x,b.z-z)<b.r+r);}
 const ENVANIM={jacks:[]};
 /* ---------- piazza attorno alla base principale ---------- */
 function bench(G,x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const w=M('planks',0,130,.4,.2),ir=sol(0x2a2622);
@@ -4994,6 +5005,39 @@ function placeOK(key,x,z){const r=BT[key].r;if(Math.abs(x)>MAP.X-r-.5||Math.abs(
    se resta una zona libera vicino all'edificio nuovo che non si raggiunge dal bordo, il posto non va bene. */
 function placePocket(key,x,z){const T=BT[key],cr=T.cr||T.r,R=cr+4.5,h=.25,N=Math.ceil(2*R/h),x0=x-R,z0=z-R,U=.29;
   const C=[[x,z,cr]];for(const b of blds)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+(b.cr||b.r)+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
+  for(const o of (BIX?blkNear(x,z,R+BIX.maxR+1):BLOCKERS)){const p=o.pos||o;if(Math.hypot(p.x-x,p.z-z)<R+o.r+1)C.push([p.x,p.z,o.r]);}
+  for(const b of BLKS)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+b.r+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
+  if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<R+p.r+1)C.push([p.x,p.z,p.r]);
+  if(C.length<2)return false;
+  /* 8 dic (scatti mentre si sceglie dove costruire): stesso risultato di prima, calcolato piu' in fretta.
+     Prima: due riempimenti completi, ognuno controllava ogni casella contro ogni ingombro, per ogni quadretto verde ogni 0,6 s.
+     Ora: le caselle bloccate si segnano solo dentro il riquadro di ogni ingombro (stessa disuguaglianza, stessi conti), la mappa senza
+     l'edificio nuovo si fa una volta sola e il secondo riempimento si fa solo se col nuovo edificio resta qualche casella non raggiunta. */
+  /* scorciatoia esatta: se la fascia larga 0,75 tutto intorno all'impronta del nuovo edificio e' libera (terreno e altri ingombri),
+     ogni percorso che passava dove ora c'e' l'edificio puo' girargli intorno lungo la fascia: nessuna sacca nuova possibile. */
+  {const r0=cr+U,ra=r0*r0,rb=(r0+.75)*(r0+.75),lim=r0+.75;let free=true;
+    const i0=Math.max(0,Math.floor((x-lim-x0)/h)-1),i1=Math.min(N-1,Math.ceil((x+lim-x0)/h)+1),j0=Math.max(0,Math.floor((z-lim-z0)/h)-1),j1=Math.min(N-1,Math.ceil((z+lim-z0)/h)+1);
+    for(let j=j0;j<=j1&&free;j++){const pz=z0+(j+.5)*h;for(let i=i0;i<=i1;i++){const px=x0+(i+.5)*h,d2=(px-x)**2+(pz-z)**2;if(d2<ra||d2>=rb)continue;
+      const k=gidx(px,pz);if(k<0||TMASK[k]){free=false;break;}for(let c=1;c<C.length;c++){const q=C[c];if((px-q[0])**2+(pz-q[1])**2<(q[2]+U)**2){free=false;break;}}if(!free)break;}}
+    if(free)return false;}
+  const NN=N*N,F0=new Uint8Array(NN);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const px=x0+(i+.5)*h,pz=z0+(j+.5)*h,k=gidx(px,pz);if(k<0||TMASK[k])continue;F0[j*N+i]=1;}
+  const disc=(F,q)=>{const rr=q[2]+U,r2=rr*rr;const i0=Math.max(0,Math.floor((q[0]-rr-x0)/h)-2),i1=Math.min(N-1,Math.ceil((q[0]+rr-x0)/h)+2),j0=Math.max(0,Math.floor((q[1]-rr-z0)/h)-2),j1=Math.min(N-1,Math.ceil((q[1]+rr-z0)/h)+2);
+    for(let j=j0;j<=j1;j++){const pz=z0+(j+.5)*h;for(let i=i0;i<=i1;i++){const px=x0+(i+.5)*h;if((px-q[0])**2+(pz-q[1])**2<r2)F[j*N+i]=0;}}};
+  for(let c=1;c<C.length;c++)disc(F0,C[c]);
+  const F1=F0.slice();disc(F1,C[0]);
+  const flood=F=>{const S=new Uint8Array(NN),Q=new Int32Array(NN);let n=0;
+    for(let i=0;i<N;i++)for(const k of [i,(N-1)*N+i,i*N,i*N+N-1])if(F[k]&&!S[k]){S[k]=1;Q[n++]=k;}
+    for(let q=0;q<n;q++){const k=Q[q],i=k%N,j=(k-i)/N;
+      if(i+1<N&&F[k+1]&&!S[k+1]){S[k+1]=1;Q[n++]=k+1;}if(i>0&&F[k-1]&&!S[k-1]){S[k-1]=1;Q[n++]=k-1;}
+      if(j+1<N&&F[k+N]&&!S[k+N]){S[k+N]=1;Q[n++]=k+N;}if(j>0&&F[k-N]&&!S[k-N]){S[k-N]=1;Q[n++]=k-N;}}return S;};
+  const S1=flood(F1);let chiuse=false;for(let k=0;k<NN;k++)if(F1[k]&&!S1[k]){chiuse=true;break;}if(!chiuse)return false;
+  const S0=flood(F0);
+  /* solo le sacche NUOVE: caselle libere col nuovo edificio, raggiunte senza e non piu' raggiunte con */
+  for(let k=0;k<NN;k++)if(F1[k]&&!S1[k]&&S0[k])return true;return false;}
+/* versione di prima, tenuta solo per le prove di confronto (tools/scatti_sel/confronto.js) */
+function placePocketVecchio(key,x,z){const T=BT[key],cr=T.cr||T.r,R=cr+4.5,h=.25,N=Math.ceil(2*R/h),x0=x-R,z0=z-R,U=.29;
+  const C=[[x,z,cr]];for(const b of blds)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+(b.cr||b.r)+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
   for(const o of BLOCKERS){const p=o.pos||o;if(Math.hypot(p.x-x,p.z-z)<R+o.r+1)C.push([p.x,p.z,o.r]);}
   for(const b of BLKS)if(!b.dead&&Math.hypot(b.pos.x-x,b.pos.z-z)<R+b.r+1)C.push([b.pos.x,b.pos.z,b.cr||b.r]);
   if(typeof PLAZAOBS!=='undefined')for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<R+p.r+1)C.push([p.x,p.z,p.r]);
@@ -6401,9 +6445,21 @@ function zonesTick(dt){if(!placing||!gameOn||ended){if(ZONE.key)zonesHide();retu
   else{const hx=Math.min(24,Math.ceil(cam.dist*.62)),hz=Math.min(17,Math.ceil(cam.dist*.42)),cx=Math.round(cam.tx),cz=Math.round(cam.tz-cam.dist*.08);x0=cx-hx;x1=cx+hx;z0=cz-hz;z1=cz+hz;}
   const tx=Math.round(cam.tx),tz=Math.round(cam.tz);while((x1-x0+1)*(z1-z0+1)>ZONE.max){if(x1-x0>z1-z0){x0+=x0<tx-2?1:0;x1-=x1>tx+2?1:0;}else{z0+=z0<tz-2?1:0;z1-=z1>tz+2?1:0;}if(x1-x0<5&&z1-z0<5)break;}
   const M=new THREE.Matrix4();let nG=0,nR=0;
-  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(Math.abs(x)>MAP.X-.5||Math.abs(z)>MAP.Z-.5)continue;
-    M.makeTranslation(x,gy(x,z)+.09,z);if(zoneOK(placing.key,x,z)){if(nG<ZONE.max)Z.g.setMatrixAt(nG++,M);}else if(nR<ZONE.max)Z.r.setMatrixAt(nR++,M);}
+  zonesCalc(placing.key,x0,x1,z0,z1,(x,z,ok)=>{M.makeTranslation(x,gy(x,z)+.09,z);if(ok){if(nG<ZONE.max)Z.g.setMatrixAt(nG++,M);}else if(nR<ZONE.max)Z.r.setMatrixAt(nR++,M);});
   ZONE.nG=Z.g.count=nG;ZONE.nR=Z.r.count=nR;Z.g.instanceMatrix.needsUpdate=Z.r.instanceMatrix.needsUpdate=true;Z.g.visible=nG>0;Z.r.visible=nR>0;}
+/* 8 dic (segnalazione dell'utente: "va a scatti non appena selezioni un edificio da costruire"). Il ricalcolo ogni 0,6 s rifaceva da capo
+   placeOK su tutti i quadretti visibili (fino a 3072), e dalla v101 placeOK contiene il controllo delle sacche (placePocket): sul telefono
+   il gioco si fermava di continuo. Ora: (1) l'esito di placeOK per ogni quadretto si ricorda finche' non cambia nulla di cio' da cui dipende
+   (edifici, giacimenti, ostacoli, blocchi, terreno: zoneSig), quindi il ricalcolo ogni 0,6 s e lo spostamento della visuale rifanno solo i
+   quadretti nuovi; (2) durante il calcolo gli ostacoli si cercano per zone (blkIndexOn in env2.js); (3) la nebbia si guarda prima (e' piu'
+   veloce; il risultato e' lo stesso: servono tutte e due le condizioni). Stessi quadretti verdi e rossi di prima (tools/scatti_sel). */
+const ZC={sig:'',m:new Map()};
+function zoneSig(){let h='T'+TERRSTAMP+'|';for(const b of blds)if(!b.dead)h+=b.id+':'+b.key+':'+b.pos.x+','+b.pos.z+';';h+='|N';for(const n of nodes)h+=n.pos.x+','+n.pos.z+','+n.r+';';
+  h+='|B'+BLOCKERS.length;if(BLOCKERS.length)h+=','+BLOCKERS[0].x+','+BLOCKERS[BLOCKERS.length-1].x;h+='|K';for(const b of BLKS)h+=b.dead?'0':'1';if(typeof PLAZAOBS!=='undefined')h+='|P'+PLAZAOBS.length;return h;}
+function zonesCalc(key,x0,x1,z0,z1,out){const sg=zoneSig();if(sg!==ZC.sig||ZC.m.size>60000){ZC.sig=sg;ZC.m.clear();}
+  blkIndexOn();try{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(Math.abs(x)>MAP.X-.5||Math.abs(z)>MAP.Z-.5)continue;
+    let ok=!(FOG.on&&!fogExpXZ(x,z));if(ok){const k=key+'|'+x+'|'+z;let v=ZC.m.get(k);if(v===undefined){v=placeOK(key,x,z);ZC.m.set(k,v);}ok=v;}out(x,z,ok);}}
+  finally{blkIndexOff();}}
 /* tocco: il posto valido piu' vicino entro 1,6 caselle (prima il punto toccato) */
 function zoneSnap(key,x,z){if(zoneOK(key,x,z))return {x,z,ok:true};let best=null,bd=Infinity;
   for(let dz=-1.6;dz<=1.6;dz+=.4)for(let dx=-1.6;dx<=1.6;dx+=.4){const d=dx*dx+dz*dz;if(d>2.56||d>=bd)continue;if(zoneOK(key,x+dx,z+dz)){bd=d;best={x:x+dx,z:z+dz,ok:true};}}
