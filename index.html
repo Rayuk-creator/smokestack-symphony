@@ -3736,9 +3736,16 @@ const BLDTEX={};
 function extTex(key,team,lv){const D=EXTBLD[key],im=EXTBLDIMG[key+'|'+lv];if(!D||!im||!im.complete||!im.naturalWidth)return null;
   const ck=key+'|'+tci(team)+'|'+lv;let tex=BLDTEX[ck];if(!tex){const c=mkCanvas(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);teamTint(g,0,im.width,im.height,ramp(TEAMCOL[tci(team)]));
     tex=nearest(new THREE.CanvasTexture(c));tex.repeat.set(1/D.n,1);tex.userData={n:D.n};BLDTEX[ck]=tex;}return tex;}
-function extBuilding(key,team){const D=EXTBLD[key];const tex=D&&extTex(key,team,1);if(!tex)return null;
-  const m=B();const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,alphaTest:.5}));sp.center.set(.5,D.cy);sp.scale.set(D.w,D.w,1);sp.position.z=D.dz;m.G.add(animate(sp));
-  if(!D.nl){const l=new THREE.PointLight(D.lc||0xff8a3a,1.3,9,2);l.position.set(0,1.4,D.dz+2.6);m.G.add(animate(l));m.lights.push(l);}m.xs=1;m.sp=sp;m.spriteTop=D.top;return m;}
+/* 7 dicembre (foto dell'utente, cerchio della Haven decentrato): lo sprite e' un cartoncino in piedi con la base sul punto dz; la pianta
+   disegnata sta sopra la base del foglio, quindi a terra cadeva dietro il centro vero (quello del cerchio e delle collisioni).
+   Ora la base sta piu' avanti: dz = BLDDZ_K x raggio (BLDDZ per i disegni che chiedono un valore loro). Solo aspetto: b.top (usato anche dalle regole,
+   partenza dei colpi delle torri) resta uguale; barra della vita, scritte e zona da toccare usano bTop(b), abbassata di quanto si abbassa
+   il tetto sullo schermo (m.vdrop = spostamento x sin 46 gradi). Prove in tools/anello/. */
+const BLDDZ_K=.5,BLDDZ={};
+function bldDz(key,D){if(BLDDZ[key]!=null)return BLDDZ[key];const T=typeof BT!=='undefined'&&BT[key];return T&&T.r?Math.max(D.dz,+(T.r*BLDDZ_K).toFixed(2)):D.dz;}
+function extBuilding(key,team){const D=EXTBLD[key];const tex=D&&extTex(key,team,1);if(!tex)return null;const dz=bldDz(key,D);
+  const m=B();const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,alphaTest:.5}));sp.center.set(.5,D.cy);sp.scale.set(D.w,D.w,1);sp.position.z=dz;m.G.add(animate(sp));
+  if(!D.nl){const l=new THREE.PointLight(D.lc||0xff8a3a,1.3,9,2);l.position.set(0,1.4,dz+2.6);m.G.add(animate(l));m.lights.push(l);}m.xs=1;m.sp=sp;m.spriteTop=D.top;m.vdrop=(dz-D.dz)*Math.sin(46*Math.PI/180);return m;}
 /* salita di livello di un edificio sprite: cambia disegno se c'e' (se manca quello del livello 3 usa quello del 2) */
 function extLevel(b,lvl){for(let lv=lvl;lv>=2;lv--){const t=extTex(b.key,b.team,lv);if(t){b.m.sp.material.map=t;b.m.sp.material.needsUpdate=true;return;}}}
 function animateExtBld(t){for(const k in BLDTEX){const x=BLDTEX[k];const n=x.userData.n;x.offset.x=(((Math.floor(t*7)%n)+n)%n)/n;}
@@ -5834,6 +5841,8 @@ const ghostRing=new THREE.Mesh(new THREE.RingGeometry(.92,1,40),new THREE.MeshBa
 ghost.add(ghostDisc);ghost.add(ghostRing);ghost.visible=false;scene.add(ghost);
 const rallyFlag=new THREE.Group();(function(){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.6,6),new THREE.MeshBasicMaterial({color:0x2a2520}));p.position.y=.8;rallyFlag.add(p);
   const f=new THREE.Mesh(new THREE.PlaneGeometry(.7,.45),new THREE.MeshBasicMaterial({color:0xe8b04a,side:THREE.DoubleSide}));f.position.set(.35,1.35,0);rallyFlag.add(f);})();rallyFlag.visible=false;scene.add(rallyFlag);
+/* altezza a cui stanno barra e scritte di un edificio: la cima del disegno sullo schermo (ext.js, vdrop) */
+function bTop(b){return b.top-(b.m&&b.m.vdrop||0);}
 function placeBar(e,h,frac,col){const top=UP.clone().multiplyScalar(h);const w=e.isB?Math.min(3.6,e.r*1.2):1.2;const bx=e.pos.x-w/2+top.x,by=gy(e.pos.x,e.pos.z)+flyLift(e)+top.y,bz=e.pos.z+top.z;
   e.bg.position.set(bx-.03,by,bz);e.bg.scale.set(w+.06,.17,1);e.fg.position.set(bx,by,bz);e.fg.scale.set(Math.max(.001,w*frac),.11,1);e.fg.material.color.set(col);}
 const hpCol=r=>r>.6?0x8fd16a:r>.3?0xe8b04a:0xe0503e;
@@ -5853,7 +5862,7 @@ function syncUnit(u,dt){const Y=gy(u.pos.x,u.pos.z),LF=flyLift(u);if(u.dead){u.m
 function syncBld(b){const sel=selection.has(b),hov=b===hoverEnt;b.G.scale.y=b.built?1:.12+.88*b.prog;
   const vt=viewTeam();const vis=fogShown(vt,b);b.G.visible=vis;
   b.ring.visible=vis&&(sel||hov);b.ring.material.color.set(hov&&b.team!==ME?0xff8a6a:TEAMCOL[tci(b.team)]);
-  const r=b.built?b.hp/b.maxhp:b.prog;const show=vis&&(sel||hov||b.hp<b.maxhp-1||!b.built);b.bg.visible=b.fg.visible=show;if(show)placeBar(b,b.top*(b.built?1:.12+.88*b.prog)+.4,r,b.built?hpCol(r):0x6fb3e6);}
+  const r=b.built?b.hp/b.maxhp:b.prog;const show=vis&&(sel||hov||b.hp<b.maxhp-1||!b.built);b.bg.visible=b.fg.visible=show;if(show)placeBar(b,bTop(b)*(b.built?1:.12+.88*b.prog)+.4,r,b.built?hpCol(r):0x6fb3e6);}
 function animateBases(t,dt){animateExtBld(t);for(const b of blds){if(b.dead||!b.built)continue;b.m.spin.forEach(([o,sp,ax])=>{if(ax==='yo')o.rotation.y=Math.sin(t*sp)*.6;else if(ax==='y')o.rotation.y+=sp*dt;else if(ax==='rock')o.rotation.z=Math.sin(t*sp)*.3;else if(ax==='hammer')o.rotation.z=-Math.abs(Math.sin(t*sp))*1.1;else o.rotation.z+=sp*dt;});
   b.m.bob.forEach((o,i)=>{if(o.userData.by==null)o.userData.by=o.position.y;o.position.y=o.userData.by+Math.sin(t*1.6+i)*.12;});}ENV.spin.forEach(([o,sp])=>{o.rotation.z+=sp*dt;});ENVANIM.jacks.forEach((j,i)=>{j.beam.rotation.z=Math.sin(t*1.3+i)*.28;});WATER.forEach(w=>{w.offset.x=Math.sin(t*.2)*.05;w.offset.y=t*.01;});
   for(const n of nodes){if(n.kind==='sap'&&n.G.children[2]){}}}
@@ -5937,7 +5946,7 @@ function groundAt(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.se
   return p;}
 const pv=new THREE.Vector3();function proj(x,y,z){pv.set(x,y,z).project(camera);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight};}
 /* 31 ottobre: la zona cliccabile parte dall'altezza del suolo (prima da 0: sugli altopiani era sotto il disegno) */
-function entRect(e){const Y=gy(e.pos.x,e.pos.z);if(e.isB){const c=proj(e.pos.x,Y,e.pos.z),l=proj(e.pos.x-e.r,Y,e.pos.z),t=proj(e.pos.x,Y+e.top*(e.built?1:.3),e.pos.z);const hw=Math.abs(c.x-l.x);return{x0:c.x-hw,x1:c.x+hw,y0:t.y,y1:c.y+hw*.4,cx:c.x,cy:(t.y+c.y)/2};}
+function entRect(e){const Y=gy(e.pos.x,e.pos.z);if(e.isB){const c=proj(e.pos.x,Y,e.pos.z),l=proj(e.pos.x-e.r,Y,e.pos.z),t=proj(e.pos.x,Y+bTop(e)*(e.built?1:.3),e.pos.z);const hw=Math.abs(c.x-l.x);return{x0:c.x-hw,x1:c.x+hw,y0:t.y,y1:c.y+hw*.4,cx:c.x,cy:(t.y+c.y)/2};}
   if(e.isN){const c=proj(e.pos.x,Y+.5,e.pos.z),l=proj(e.pos.x-1,Y+.5,e.pos.z);const hw=Math.max(10,Math.abs(c.x-l.x));return{x0:c.x-hw,x1:c.x+hw,y0:c.y-hw,y1:c.y+hw*.6,cx:c.x,cy:c.y};}
   const S=uScale(e.T)*.85,Yl=Y+flyLift(e);const b=proj(e.pos.x,Yl,e.pos.z),t=proj(e.pos.x+UP.x*S,Yl+UP.y*S,e.pos.z+UP.z*S);const h=Math.max(12,b.y-t.y);const hw=Math.max(14,h*.34);return{x0:b.x-hw,x1:b.x+hw,y0:t.y,y1:b.y+6,cx:b.x,cy:(t.y+b.y)/2};}
 function pickEnt(cx,cy,f){let best=null,bd=Infinity;const pad=coarse?14:5;const vt=viewTeam();
@@ -6070,7 +6079,7 @@ mini.addEventListener('pointermove',e=>{if(miniDrag)miniTo(e);});mini.addEventLi
 /* ---------- pannelli ---------- */
 /* contatore della saturazione sopra i propri depositi (solo in Gioca): lavoratori / ideale (2 per giacimento); verde = pieno, arancio = troppi */
 let satT=0,satEls=[];function drawSat(){const box=$('#satl');if(!box||typeof satInfo!=='function')return;const show=gameOn&&!ended&&picks.mode==='play';let i=0;satShown.clear();
-  if(show){const R=RACES[teams[ME].race];satInfo(ME).forEach((v,b)=>{if(!v.ideal&&!v.w)return;const p=proj(b.pos.x,gy(b.pos.x,b.pos.z)+(b.top||4)+.3,b.pos.z);if(p.x<-40||p.y<-20||p.x>innerWidth+40||p.y>innerHeight+20)return;
+  if(show){const R=RACES[teams[ME].race];satInfo(ME).forEach((v,b)=>{if(!v.ideal&&!v.w)return;const p=proj(b.pos.x,gy(b.pos.x,b.pos.z)+(bTop(b)||4)+.3,b.pos.z);if(p.x<-40||p.y<-20||p.x>innerWidth+40||p.y>innerHeight+20)return;
     let e=satEls[i];if(!e){e=document.createElement('div');box.appendChild(e);satEls.push(e);}const cls='sc'+(v.w>v.ideal?' over':v.w===v.ideal&&v.ideal?' ok':'');const h=ico(R.ipop,'#ccc')+v.w+'/'+v.ideal;satShown.add(b);
     if(e._h!==h){e.innerHTML=h;e._h=h;}if(e.className!==cls)e.className=cls;e.style.left=Math.round(p.x)+'px';e.style.top=Math.round(p.y)+'px';e.style.display='';e.title=LT('Lavoratori su questi giacimenti / ideale (2 per giacimento)');i++;});}
   for(;i<satEls.length;i++)satEls[i].style.display='none';}
@@ -6081,7 +6090,7 @@ function bldLeft(b){if(b.dead)return -1;if(!b.built){let n=0;for(const u of unit
 function fmtLeft(s){s=Math.max(0,Math.ceil(s-1e-6));return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' s';}
 let timEls=[],satShown=new Set();function drawTimers(){const box=$('#timl');if(!box||typeof box.appendChild!=='function')return;let i=0;
   if(gameOn&&!ended){const vt=viewTeam();for(const b of blds){if(b.dead||!(vt<0||b.team===vt)||(b.built&&!b.queue.length))continue;if(!fogShown(vt,b))continue;const s=bldLeft(b);if(s<0)continue;
-    const h=b.built?(b.top||4)+.3:b.top*(.12+.88*b.prog)+.4;const p=proj(b.pos.x+UP.x*h,gy(b.pos.x,b.pos.z)+UP.y*h,b.pos.z+UP.z*h);const pb=proj(b.pos.x,gy(b.pos.x,b.pos.z),b.pos.z);if(p.x<-40||p.x>innerWidth+40||p.y>innerHeight+30||pb.y<130)continue;
+    const h=b.built?(bTop(b)||4)+.3:bTop(b)*(.12+.88*b.prog)+.4;const p=proj(b.pos.x+UP.x*h,gy(b.pos.x,b.pos.z)+UP.y*h,b.pos.z+UP.z*h);const pb=proj(b.pos.x,gy(b.pos.x,b.pos.z),b.pos.z);if(p.x<-40||p.x>innerWidth+40||p.y>innerHeight+30||pb.y<130)continue;
     let e=timEls[i];if(!e){e=document.createElement('div');e.className='tm';box.appendChild(e);timEls.push(e);}const it=b.built&&b.queue[0];
     const t=(it&&it.kind==='level'?LT('LIV')+' '+it.lvl+' · ':'')+fmtLeft(s);if(e._t!==t){e.textContent=t;e._t=t;}
     const dy=b.built?(satShown.has(b)?24:2):8;/* edificio alto con la cima fuori dallo schermo: l'etichetta resta sotto la barra in alto, sopra l'edificio */
