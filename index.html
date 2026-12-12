@@ -3834,6 +3834,13 @@ function islKeep(u){const x=u.pos.x,z=u.pos.z,t=tileIdx[tkey(x,z)];if(!t||!t.vd)
   for(let a=-4;a<=4;a+=2)for(let c=-4;c<=4;c+=2){const n=tileIdx[(t.x+a)+','+(t.z+c)];if(!n||n.vd)continue;
     const px=Math.max(n.x-.98,Math.min(n.x+.98,x)),pz=Math.max(n.z-.98,Math.min(n.z+.98,z)),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;bx=px;bz=pz;}}
   if(bd<1e9){u.pos.x=bx;u.pos.z=bz;}}
+/* TESTATE DEI PONTI (12 dic, scelta dell'utente "B"): a Grundholm un edificio non puo' toccare, col suo cerchio + 0,6, nessuna tessera
+   di ponte o di vuoto. Prima placeOK guardava solo l'anello di flatAt: il ponte e' terra piana, quindi sulla testata si poteva costruire
+   e chiudere il ponte (Caserma, Santuario, Albero Madre: varco 0). Tessere da 2x2 gia' specchiate (tileIdx); distanza cerchio-quadrato. */
+function islPlaceOK(x,z,R){const x0=tsnap(x-R-1,TX),x1=tsnap(x+R+1,TX),z0=tsnap(z-R-1,TZ),z1=tsnap(z+R+1,TZ);
+  for(let tz=z0;tz<=z1;tz+=2)for(let tx=x0;tx<=x1;tx+=2){const t=tileIdx[tx+','+tz];if(!t||!(t.vd||t.brg))continue;
+    const dx=Math.max(0,Math.abs(x-tx)-1),dz=Math.max(0,Math.abs(z-tz)-1);if(dx*dx+dz*dz<R*R)return false;}
+  return true;}
 /* punti dei ponti chiusi (blocchi) e di quelli aperti verso il centro (IA), con lo specchio */
 function islMid(B,s){const m=(B.a0+B.a1)/2;return B.ax==='z'?[s*B.c*MF,s*m]:[s*m*MF,s*B.c];}
 function islBlkPts(){const P=[];for(const B of MG.islBr||[])if(B.blk)for(const s of [1,-1])P.push(islMid(B,s));return P;}
@@ -5311,7 +5318,7 @@ function placeOK(key,x,z){const r=BT[key].r;if(Math.abs(x)>MAP.X-r-.5||Math.abs(
   for(const n of nodes){if(Math.hypot(n.pos.x-x,n.pos.z-z)<r+n.r+.8)return false;}if(blocked(x,z,r+.3))return false;
   /* 19 novembre: niente edifici a ridosso delle bancarelle della piazza (ingombro vero cr + 1,2): prima un edificio poteva chiudere,
      con la base e una bancarella, una sacca piu' stretta di un'unita' (Granchio fermo 151 s dietro la Coral Citadel, seme 888). */
-  if(typeof PLAZAOBS!=='undefined'){const cr=BT[key].cr||r;for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<cr+p.r+1.2)return false;}if(!flatAt(x,z,r+.6))return false;if(placePocket(key,x,z))return false;return true;}
+  if(typeof PLAZAOBS!=='undefined'){const cr=BT[key].cr||r;for(const p of PLAZAOBS)if(Math.hypot(p.x-x,p.z-z)<cr+p.r+1.2)return false;}if(!flatAt(x,z,r+.6))return false;if(MG.isl&&!islPlaceOK(x,z,r+.6))return false;if(placePocket(key,x,z))return false;return true;}
 /* SACCHE TRA EDIFICI (4 dic, scelta dell'utente, punto B): un edificio nuovo non deve chiudere, con gli altri edifici, ostacoli o terreno,
    uno spazio dove un'unita' piccola sta ma da cui non esce (Fuciliere chiuso 349 s tra due Caserme e un Pozzo; Gazza il 26 nov).
    Finestra intorno al posto, caselle da 0,25 libere per il corpo di un'unita' piccola (ingombro vero cr + 0,29); si riempie dal bordo:
