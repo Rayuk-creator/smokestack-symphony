@@ -1,11 +1,13 @@
 # Progetto: mappa Eltehüan, la foresta dei Thalren
 
-Terza mappa di Smokestack Symphony (dopo Valley of Bridges e Illumina). Progetto iniziato il 29 novembre 2026; qui ci sono i prompt PixelLab dei disegni da fare e le decisioni prese finora. Stato: **disegni da fare** (li fa l'utente con PixelLab), mappa non ancora nel gioco.
+Terza mappa di Smokestack Symphony (dopo Valley of Bridges e Illumina). Progetto iniziato il 29 novembre 2026; qui ci sono i prompt PixelLab dei disegni da fare e le decisioni prese finora. Stato (13 dicembre 2026): **la mappa è nel gioco** dalla **v100** (2 dicembre), sorteggiata a ogni partita con le altre mappe (all'inizio 1 su 3 con Valley of Bridges e Illumina; dalla v107 c'è anche Grundholm); i suoi mostri sono arrivati con la **v106** (11 dicembre). I disegni delle sezioni 1, 3 e 4 sono stati fatti e sono nel gioco; quello che resta è nella sezione 5.
 
 **Decisioni prese finora**
 - Tanta foresta, con zone bruciate dal magma dei Nani (i Thalren sono arrabbiati con loro).
 - Solo acqua, ai lati e non nel mezzo.
 - I gruppi di alberi (boschi) fermano le unità; gli alberi singoli sono solo decorazione.
+- Forma della mappa (approvata dall'utente il 1 dicembre, 16:10): vedi sezione 5.
+- Mostri (sorteggio scelto dall'utente il 9 dicembre, nel gioco dall'11): vedi sezione 5.
 
 L'utente: terza mappa, **Eltehüan**, la foresta dei Thalren. Tanta foresta, con zone **bruciate** (i Thalren sono arrabbiati coi Nani per il loro continuo uso di magma: le bruciature sono i segni del magma nanico). Solo **acqua** (niente lava, niente fanghi), **non nel mezzo**: acqua ai lati, il centro resta foresta. Forma della mappa e regole (cosa ferma le unità, mostri) ancora da decidere. Cartelle `pixellab/eltehuan/<cartella>`. **Niente rosso puro** negli oggetti (colore della squadra); base piatta senza ombra disegnata (l'ombra la mette il gioco).
 
@@ -63,5 +65,21 @@ L'utente: mancavano le foreste, cioè gruppi di alberi in un disegno solo (chiom
 Per il bordo bruciato (n. 4) servono anche varianti specchiate: le fa il gioco (verde a destra), non serve disegnarle.
 Controlli di Claude all'arrivo: misure e cornice (chiome mai tagliate), 0 rosso puro, varianti della stessa grandezza, alberi in scala con quelli singoli (confronto con `albero_verde`). **Decisione dell'utente (29 nov, 22:52): i gruppi di alberi FERMANO le unità** ("Ovvio che fermeranno le unità"): impronta = solo la zona dei tronchi, non le chiome (calcolata dalla sagoma come `ILLFOOT` di Illumina); mappe tutte percorribili da unità piccole e grandi, nessun incastro, giacimenti raggiungibili. **Decisione dell'utente (30 nov, 14:36): gli alberi singoli di Eltehüan restano solo decorazione** (non fermano le unità, come in Valley of Bridges): "Decorazione vanno benissimo".
 
-## 5. Ancora da decidere
-Forma della mappa, mostri, quanta parte della foresta è bruciata.
+## 5. Com'è nel gioco (v100 e v106) e cosa resta
+
+**Forma della mappa (v100, 2 dicembre)**
+- Campo 140×104, tutto in piano (niente altipiani), basi negli stessi posti delle altre mappe.
+- Al posto del fiume una **cintura di boschi** (i gruppi di alberi della sezione 4, fermano le unità) lungo la stessa linea del fiume; serpeggia un po' e ha il bordo frastagliato (richiesta dell'utente del 1 dicembre sera: "cintura troppo dritta").
+- **Quattro corridoi** attraversano la cintura: i 2 vicini al centro (al posto dei ponti) sono chiusi all'inizio da un **tronco bruciato** da rompere, come i blocchi della Valley; i 2 verso i bordi sono aperti.
+- **Quanto è bruciato**: una fascia di circa 13 caselle lungo tutto il bordo, con il margine irregolare. Le basi stanno nella fascia bruciata, su uno spiazzo di sentiero elfico. Al centro c'è la foresta viva.
+- **Acqua**: un lago grande (a volte un secondo più piccolo, a volte un ruscello verso il bordo) sui lati lunghi, mai nel mezzo.
+- Giacimenti lontani dalla cintura; boschi sparsi, trivelle naniche e pietre runiche messi a caso (quelli che chiuderebbero una sacca vengono tolti).
+
+**Disegni usati**: i 4 tileset della sezione 1 (muschio, bruciato, riva d'acqua, sentiero elfico) sopra il terreno di foglie; tutti gli 11 oggetti nuovi della sezione 3; i boschi della sezione 4 `bosco_fitto`, `boschetto`, `bosco_antico`, `bosco_margine_bruciato`, `bosco_bruciato`. Al posto delle `lucciole` ci sono i **fuochi fatui** (VFX dell'utente, 1 dicembre sera), più luminosi di notte.
+
+**Mostri (v106, 11 dicembre)**: sorteggiati dal seme della mappa a ogni partita, uguali nelle due zone (una per lato, tra la cintura di boschi e la base). Di giorno il **Colosso fossile** o il **Cavaliere di madreperla**; di notte la **Mietitrice di cenere** o la **Dama dei fuochi fatui** (fluttua e rallenta chi colpisce).
+
+**Ancora da fare**
+- `bosco_riva` (sezione 4, n. 6) è disegnato e nel file, ma non viene ancora messo sulla mappa: si potrebbe usare intorno ai laghi.
+- `fumo_brace` (VFX facoltativo della sezione 3) non è stato fatto.
+- Nessun'altra decisione aperta: forma, mostri e parte bruciata sono decisi.
