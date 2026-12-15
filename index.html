@@ -2425,6 +2425,8 @@ Object.assign(TYPES.lanciafiamme,{dps:12,hp:220});
 Object.assign(TYPES.magminator,{hp:1000});
 Object.assign(TYPES.lama,{hp:115});
 Object.assign(TYPES.balestriere,{dps:12}); /* 2 dic: era 13 (scelta dell utente: ritocco Vaelrith dopo il torneo finale) */
+TYPES.guerriero.dps=12; /* 14 dic: era 11 (torneo v112: Thalren 36,2%; utente 23:1x scelta "A"), ramo ritocchi-113 */
+TYPES.balestriere.cost=[65,40]; /* 14 dic: era 55 oro + 40 preghiere (torneo v112: Vaelrith 66,0%; utente 21:17 "Fai il punto 1"), ramo vael-balestra */
 Object.assign(TYPES.teppista,{hp:90});
 Object.assign(TYPES.mortaio,{dps:11,aoe:1.6,cost:[210,0],minRng:3.5});
 Object.assign(TYPES.fuciliere,{rng:4.5,dps:10});
@@ -2433,7 +2435,7 @@ Object.assign(TYPES.carro,{dps:13,bldg:3});
 (function(){const F=(typeof window!=='undefined'&&window.__RACEHP)||RACE_HP_DEFAULT;for(const k in TYPES){const f=F[TYPES[k].race]||1;TYPES[k].hp=Math.round(TYPES[k].hp*f);}})();
 /* 28 ottobre (v68 in prova): seconda risorsa dei Durmagh = BLACK OIL (nome scelto dall'utente, uguale in italiano e inglese; prima "vapore"). Le unita' avanzate costano anche Black Oil,
    stesso costo totale di prima (come Sacerdote/Sealed dei Vaelrith e Gasatore/Carro/Krankenstein degli Scrappers) */
-Object.assign(TYPES.lanciafiamme,{cost:[110,30]});
+Object.assign(TYPES.lanciafiamme,{cost:[110,40]}); /* 14 dic: era 110 magma + 30 Black Oil (torneo v112: Durmagh 66,7%; utente 23:1x scelta "B"), ramo ritocchi-113 */
 Object.assign(TYPES.mortaio,{cost:[160,50]});
 Object.assign(TYPES.magminator,{cost:[300,120]});
 /* 3 novembre, scelta dell'utente: Teppisti a COPPIE: un clic = 2 unita', 70 rottami, 15 s, 1 posto di popolazione la coppia, massimo 20 Teppisti */
