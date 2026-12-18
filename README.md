@@ -40,7 +40,7 @@ Parti con la base principale e cinque lavoratori già al lavoro. Raccogli le ris
 
 **Tiratori**: da fermi sparano solo a chi hanno a tiro e non inseguono; se li colpiscono da fuori tiro si avvicinano. Per farli inseguire, ordina di attaccare un nemico. Nei gruppi misti il corpo a corpo va davanti. Quando mandi un gruppo verso un punto o un edificio, cammina alla velocità del più lento, così arriva tutto insieme. I tasti **Tiratori** e **Mischia** selezionano tutte le unità di quel tipo.
 
-### Le otto razze
+### Le nove razze
 | Razza | Chi sono | Risorse | Élite | Eroe |
 |---|---|---|---|---|
 | **Durmagh** | Nani vulcanici | Magma e Black Oil | Magminator; dalla v97 anche Dürktan, comandante dei Cuirassier (Muro di scudi: +25% corazza per 8 s); dalla v119 la Black Maw del livello 3 (Raffineria del Black Oil): vomita olio bollente che per 5 s rallenta i nemici a terra e fa subire loro il 25% di danno in più dal Lanciafiamme | Ardun Doran: più danno a Fucilieri, Mortai, Lanciafiamme e Magminator |
@@ -51,6 +51,7 @@ Parti con la base principale e cinque lavoratori già al lavoro. Raccogli le ris
 | **Cogborn** | Automi fuggiti dai nani, si riparano tra loro | Lega antica ed Etere | Automa Engine; dalla v105 anche Galavandern, il custode dell'Etere (Riparazione d'Etere: +25% della vita ai Cogborn vicini); dalla v117 l'Automa campanaro del livello 3 (Clocktower): il rintocco della sua campana ferisce tutti i nemici a terra attorno a lui | The Clockwork: più vita ai Cogborn vicini |
 | **Submariner** | Pesci mutati dall'inquinamento, in scafandro; la loro base nasce in riva al mare e dentro la cupola d'acqua si curano | Alghe | Kraken; dalla v110 Absyla, la fabbra squalo martello (Tempra: per 8 s lei e gli Squali tigre vicini ignorano il 30% in più della corazza) e la Rana cannoniera del livello 3 (bolle d'acqua ad area che rallentano) | Admiral Morvane: più danno a Granchi, Balene e Polipi |
 | **Sootwings** | Corvi mutati dallo smog, spazzini del cielo; la loro base è un dirigibile ancorato che si può sganciare e spostare | Trinkets | Roc; dalla v111 Arrakës, il comandante degli Avvoltoi corazzati (Banchetto: per 8 s lui e gli Avvoltoi vicini recuperano come vita metà del danno che fanno); dalla v116 la Cicogna fumista del livello 3 (Glider Loft): il suo fumo toglie il 30% del danno dei colpi da lontano e delle torri alle truppe a terra vicine | Matron Muninn: le unità vicine si muovono più veloci |
+| **Frostwrights** | Animali del nord di Untum che tengono in vita il ghiaccio con le macchine del freddo; dalla v120 | Blue Ice | Elgrim, l'alce rompighiaccio; Old Hrimbjorn, il guardiano di Lady Adina (Ruggito bianco: 3 segni di gelo subito ai nemici vicini); al livello 3 il Meddyg, medico da campo che cura. **Il gelo**: molti loro colpi lasciano segni di gelo, al 5º segno il nemico a terra resta bloccato 1,5 s (élite ed eroi rallentano soltanto) | Lady Adina: i nemici bloccati vicino a lei restano fermi 2 s |
 
 ### Se il gioco va a scatti
 Nel menu di pausa trovi **Qualità grafica** (Alta, Media, Bassa). Il gioco la sceglie da solo e la abbassa se serve. Con **Info prestazioni** → *Copia i dati* puoi mandarci i numeri del tuo dispositivo: ci aiutano molto.
@@ -92,7 +93,7 @@ You start with your main base and five workers already gathering. Collect your r
 
 **Ranged units**: when standing still they only fire at enemies in range and don't chase; if hit from out of range they move closer. To make them chase, order them to attack an enemy. In mixed groups, melee units go in front. When you send a group to a spot or a building, it marches at the pace of its slowest unit so it arrives together. The **Ranged** and **Melee** buttons select all units of that kind.
 
-### The eight races
+### The nine races
 | Race | Who they are | Resources | Elite | Hero |
 |---|---|---|---|---|
 | **Durmagh** | Volcanic dwarves | Magma and Black Oil | Magminator; since v97 also Dürktan, Cuirassier commander (Shield Wall: +25% armor for 8 s); since v119 the level 3 Black Maw (Black Oil Refinery): it spews boiling oil that for 5 s slows ground enemies and makes them take 25% more damage from the Flamethrower | Ardun Doran: more damage for Riflemen, Mortars, Flamethrowers and Magminators |
@@ -103,6 +104,7 @@ You start with your main base and five workers already gathering. Collect your r
 | **Cogborn** | Automatons that escaped the dwarves and repair each other | Ancient Alloy and Ether | Engine Automaton; since v105 also Galavandern, the Aether keeper (Aether Repair: +25% health to nearby Cogborn); since v117 the level 3 Bellringer Automaton (Clocktower): his bell toll wounds every ground enemy around him | The Clockwork: more health for nearby Cogborn |
 | **Submariner** | Fish mutated by pollution, in diving suits; their base starts by the sea and they heal inside their water dome | Kelp | Kraken; since v110 Absyla, the hammerhead shark blacksmith (Temper: for 8 s she and nearby Tiger Sharks ignore 30% more armor) and the level 3 Cannon Frog (area water bubbles that slow) | Admiral Morvane: more damage for Crabs, Whales and Octopuses |
 | **Sootwings** | Crows mutated by the smog, scavengers of the sky; their base is an anchored airship that can be unanchored and moved | Trinkets | Roc; since v111 Arrakës, the Armored Vulture commander (Feast: for 8 s he and nearby Armored Vultures heal for half the damage they deal); since v116 the level 3 Chimney Stork (Glider Loft): her smoke cuts ranged and tower damage to nearby ground troops by 30% | Matron Muninn: nearby units move faster |
+| **Frostwrights** | Northern animals of Untum who keep the ice alive with frost machines; since v120 | Blue Ice | Elgrim, the icebreaker elk; Old Hrimbjorn, Lady Adina's guardian (White Roar: 3 frost marks at once on nearby enemies); at level 3 the Meddyg, a field medic who heals. **Frost**: many of their hits leave frost marks, at the 5th mark a ground enemy is frozen for 1.5 s (elites and heroes are only slowed) | Lady Adina: enemies frozen near her stay still for 2 s |
 
 ### If the game stutters
 The pause menu has **Graphics quality** (High, Medium, Low). The game picks one automatically and lowers it when needed. **Performance info** → *Copy data* lets you send us your device's numbers, which helps a lot.
