@@ -2130,7 +2130,7 @@ const TYPES={
      Black Oil per t secondi e prendono la quota k di danno in piu' da chi ha il segno `fire` (il Lanciafiamme, getto e fuoco a terra); non si somma, si rinnova.
      330 x 0,91 = 300 di vita a schermo; gittata 5 x 1,25 = 6,25 (balance.js); chi ha corazza da 20% in su e' rallentato x1,5 (regola di sempre). ur 1 come il Tritarottami.
      aiFirst: senza, l'IA spendeva tutto altrove (1 Black Maw in 6 partite di prova); con 14 di esercito e nessuna viva la Raffineria la addestra appena c'e' il prezzo. */
-  blackmaw:U({name:'Black Maw',lvl:3,cost:[140,50],pop:3,time:30,hp:330,dps:5,rng:5,spd:2.3,arm:.25,cd:2.2,aoe:1.8,bldg:.5,slow:{f:.2,t:5},oil:{t:5,k:.25},proj:'oil',big:1,ur:1,aiFirst:14,aiNeed:['lanciafiamme',2],info:'Supporto: vomita Black Oil bollente su un’area. Per 5 secondi i nemici a terra sporchi d’olio sono rallentati del 20% (di più se corazzati) e prendono il 25% di danno in più dal Lanciafiamme. Da sola fa poco danno.'}),
+  blackmaw:U({name:'Black Maw',lvl:3,cost:[140,50],pop:3,time:30,hp:330,dps:5,rng:5,spd:2.3,arm:.25,cd:2.2,aoe:1.8,bldg:.5,slow:{f:.2,t:5},oil:{t:5,k:.25},proj:'oil',big:1,aiFirst:14,aiNeed:['lanciafiamme',2],info:'Supporto: vomita Black Oil bollente su un’area. Per 5 secondi i nemici a terra sporchi d’olio sono rallentati del 20% (di più se corazzati) e prendono il 25% di danno in più dal Lanciafiamme. Da sola fa poco danno.'}),
   /* GIROCOTTERO A MAGMA (21 nov, progetto approvato dall'utente, GIROCOTTERO.md): prima unita' VOLANTE (fly). Dal Nido dei rotori al livello 2.
      Vita 170 x 0,91 di razza = 155; gittata 5 x 1,25 dei tiratori = 6,25; danno ad area piccolo (aoe 1,2: il bersaglio prende tutto, chi gli sta
      vicino la meta', come i colpi in linea delle altre unita'). Regole del volo in rts.js (canAir, flyer). */
@@ -2166,7 +2166,7 @@ const TYPES={
      rialza: quando una delle keys della squadra cade entro r, il primo Corteo pronto spende `pregh` preghiere e la fa rialzare come Ombra (k della vita, d del danno) per t secondi; poi aspetta cd.
      240 x 1,1 = 264 di vita; gittata 4 x 1,25 = 5 (balance.js). aiFirst come la Black Maw; aiRest: il computer lo addestra solo se gli restano almeno tante preghiere (una Ombra);
      con 150 nasceva dopo 9-10 minuti o mai, perche' The Sealed spendeva prima; aiRes: mette da parte il prezzo, dopo l'elite. */
-  corteo:U({name:'Veiled Cortege',lvl:3,cost:[150,60],pop:3,time:30,hp:240,dps:5,rng:4,spd:2.6,arm:.1,cd:1.5,proj:'hex',big:1,ur:1,rialza:{r:7,pregh:40,k:.5,d:.5,t:8,cd:4,keys:['lama','balestriere','sacerdote']},aiFirst:14,aiRest:40,aiRes:1,info:'Supporto: quando una Lama d’ombra, un Balestriere o un Sacerdote cade vicino a lui, spende 40 preghiere e lo fa rialzare come Ombra per 8 secondi, con metà vita e metà danno. Una ogni 4 secondi; le Ombre non occupano posti. Da solo fa poco danno.'}),
+  corteo:U({name:'Veiled Cortege',lvl:3,cost:[150,60],pop:3,time:30,hp:240,dps:5,rng:4,spd:2.6,arm:.1,cd:1.5,proj:'hex',big:1,rialza:{r:7,pregh:40,k:.5,d:.5,t:8,cd:4,keys:['lama','balestriere','sacerdote']},aiFirst:14,aiRest:40,aiRes:1,info:'Supporto: quando una Lama d’ombra, un Balestriere o un Sacerdote cade vicino a lui, spende 40 preghiere e lo fa rialzare come Ombra per 8 secondi, con metà vita e metà danno. Una ogni 4 secondi; le Ombre non occupano posti. Da solo fa poco danno.'}),
   sealed:U({name:'The Sealed',lvl:3,cost:[260,150],pop:6,time:55,hp:1000,dps:32,rng:1.7,spd:2.2,arm:.35,cd:1.5,aoe:1.3,bldg:1.5,big:1,elite:1,info:'Automa d’ottone risvegliato con le preghiere.'}),
   raccatta:U({name:'Raccattarottami',cost:[45,0],time:11,hp:65,dps:5,spd:3.5,worker:{carry:6,gt:1.4},bldg:.5,info:'Raccoglie rottami, anche dai relitti lasciati dalle battaglie.'}),
   teppista:U({name:'Teppista',cost:[50,0],time:12,hp:80,dps:8,spd:3.5,info:'Costa pochissimo, arriva a ondate.'}),
@@ -4391,6 +4391,10 @@ PLAZA.frostwrights=(G,x,z,k,wx,wz)=>[()=>lampPost(G,x,z,0x6fd6ff,wx,wz),()=>plaz
 DRAW.carlwm=DRAW.raccoglitore;DRAW.ulfhook=DRAW.lama;DRAW.gaupa=DRAW.arciere;DRAW.hrein=DRAW.lama;DRAW.visund=DRAW.sealed;DRAW.meddyg=DRAW.sacerdote;DRAW.elgrim=DRAW.sealed;DRAW.hrimbjorn=DRAW.sealed;DRAW.adina=DRAW.sacerdote;DRAW.jerv=DRAW.fuciliere;
 /* raggio di collisione = meta' della larghezza disegnata (stampato da tools/nord/disegni_build.py) */
 [['icebreaker',4.4],['icehouse',2.59],['lodge',2.95],['frostvent',2.01],['sledworks',3.31],['compressor',3.07],['aurora',2.95]].forEach(([k,c])=>BT[k].cr=c);
+/* 19 dic (controllo della fisica v121, utente 17:16): la nave dell'Icebreaker ha la prua a punta e la sua pianta stava dietro il cerchio che ferma le unita':
+   al livello 1 il 52% del cerchio cadeva fuori dal disegno (altre basi 5-34%). Disegno piu' avanti: dz 1,8 (0,5 x raggio) -> 2,6; fuori 42/29/23% ai livelli 1/2/3.
+   Solo aspetto (tools/controllo_fisica_v121/modelli_ana2.py). */
+if(typeof BLDDZ!=='undefined')BLDDZ.icebreaker=2.6;
 /* altezza a schermo come le unita' simili: Carlwm 2,07 (Raccoglitore 2,11), Hrein Lancer 3,18 (Oda 3,02), Meddyg 2,56 (Sacerdote 2,49), Elgrim 4,06 (Kraken 3,95);
    Ulfhook 2,41, Gaupa 2,51 e Visund 2,83 (Corvo 2,37, Picchio 2,41, Avvoltoio 2,88) restano alla densita' della razza */
 TYPES.carlwm.sz=1.12;TYPES.hrein.sz=.9;TYPES.meddyg.sz=.92;TYPES.elgrim.sz=.95;TYPES.hrimbjorn.sz=.92;TYPES.adina.sz=.8; /* Hrimbjorn 3,3 (Durktan 3,41), Adina 3,4 con le corna (2,6 senza; Muninn 2,54) */
@@ -5738,11 +5742,32 @@ function tryResearch(b,r){if(researchBlock(b,r))return false;const c=researchCos
 function cancelItem(b,i){const it=b.queue[i];if(!it)return;b.queue.splice(i,1);const tm=teams[b.team];tm.res.p+=it.cost[0];tm.res.s+=it.cost[1];selDirty=true;}
 function addHqExtra(b,lvl){if(b.m.xs){extLevel(b,lvl);return;}const f=BUILD[b.T.race].hqExtra;if(!f)return;const x=f(b.team,lvl);x.spin.forEach(s=>animate(s[0]));x.bob.forEach(o=>animate(o));bakeGroup(x.G);b.G.add(x.G);
   b.m.spin.push(...x.spin);b.m.bob.push(...x.bob);x.smoke.forEach(s=>b.smoke.push(Object.assign({},s,{pos:s.pos.clone().add(b.pos)})));b.top+=lvl===3?1.5:1;refreshSmoke();}
+/* 19 dic (controllo della fisica v121, scelta dell'utente 17:16: "correggi i 4 punti"): USCITA DELLE UNITA' ADDESTRATE.
+   Prima l'unita' nasceva sempre davanti all'edificio, verso il punto di raccolta: con l'edificio in certi posti (Sled Works, Officina, Voliera nei posti
+   delle torri; Cattedrale nel posto dell'elite a Illumina per il Veiled Cortege) quel punto era in una zona chiusa e l'unita' restava li'.
+   Ora, se il punto non e' collegato alla base (per le grandi: sulla loro griglia), si cerca un punto buono (casella libera collegata alla base, o sulla griglia delle grandi) da r+1 a r+4,
+   prima nella stessa direzione e poi girando di 30 gradi alla volta (destra, sinistra, ...), e l'unita' nasce li'. Nessuna chiamata al generatore: dove il punto era gia' buono non cambia niente. */
+const SPLAB=new Int32Array(FW*FH);let splabV=-1,splabT=-2;
+function bigLab(){const g0=gridB;gridB=gridB75;if(gridB.dirty||gridB.ts!==TERRSTAMP)buildGridB();const G=gridB;gridB=g0;
+  if(splabV===GRIDV&&splabT===G.ts)return SPLAB;splabV=GRIDV;splabT=G.ts;SPLAB.fill(-1);let id=0;
+  for(let k=0;k<FW*FH;k++){if(G[k]||SPLAB[k]>=0)continue;SPLAB[k]=id;const Q=[k];for(let h=0;h<Q.length;h++){const c=Q[h],ci=c%FW,cj=(c/FW)|0;for(const [di,dj] of NB){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=FW||nj>=FH)continue;const n=nj*FW+ni;if(G[n]||SPLAB[n]>=0)continue;if(di&&dj&&(G[cj*FW+ni]||G[nj*FW+ci]))continue;SPLAB[n]=id;Q.push(n);}}id++;}return SPLAB;}
+function spawnRef(t,big){const hq=blds.find(b=>b.team===t&&!b.dead&&b.T.role==='hq');if(!hq)return -1;const R=hq.cr||hq.r,l=Math.hypot(hq.pos.x,hq.pos.z)||1,ux=-hq.pos.x/l,uz=-hq.pos.z/l;
+  if(big){const L=bigLab();for(let r=R+1;r<R+14;r+=.25){const q=bidx(hq.pos.x+ux*r,hq.pos.z+uz*r);if(q>=0&&L[q]>=0)return L[q];}return -1;}
+  const L=nodeLab();for(let r=R+1;r<R+12;r+=.5){const k=gidx(hq.pos.x+ux*r,hq.pos.z+uz*r);if(k>=0&&L[k]>=0)return L[k];}return -1;}
+function spawnOK(b,dx,dz,big,ref){let px=0,pz=0;for(let d=b.r+1;d<b.r+6;d+=.1){px=b.pos.x+dx*d;pz=b.pos.z+dz*d;if(!blds.some(o=>!o.dead&&Math.hypot(o.pos.x-px,o.pos.z-pz)<(o.cr||o.r)+.29)&&!BLOCKERS.some(o=>Math.hypot(o.x-px,o.z-pz)<o.r+.29))break;}
+  if(big){const L=bigLab();for(let d=b.r+1;d<b.r+4;d+=.25){const q=bidx(b.pos.x+dx*d,b.pos.z+dz*d);if(q>=0&&L[q]===ref)return true;}return false;}
+  const L=nodeLab();let k=gidx(px,pz);if(k<0)return false;if(grid[k]){const f=nearestFree(k);return f>=0&&L[f]===ref&&Math.hypot(GOX+f%GW+.5-px,GOZ+((f/GW)|0)+.5-pz)<2.5;}return L[k]===ref;}
+/* punto buono lungo una direzione (da r+1 a r+4): casella libera collegata alla base (piccole) o sulla griglia delle grandi (grandi) */
+function spawnAt(b,dx,dz,big,ref){const L=big?bigLab():nodeLab();for(let d=b.r+1;d<b.r+4;d+=.25){const x=b.pos.x+dx*d,z=b.pos.z+dz*d,q=big?bidx(x,z):gidx(x,z);if(q>=0&&L[q]===ref&&!blds.some(o=>!o.dead&&Math.hypot(o.pos.x-x,o.pos.z-z)<(o.cr||o.r)+.29))return d;}return 0;}
+function spawnDir(b,dx,dz,big){const d0=b.r+1,ref=spawnRef(b.team,big);if(ref<0||spawnOK(b,dx,dz,big,ref))return [dx,dz,d0];
+  for(let k=0;k<=6;k++)for(const sg of [1,-1]){if((k===0||k===6)&&sg<0)continue;const a=sg*k*Math.PI/6,c=Math.cos(a),s=Math.sin(a),nx=dx*c-dz*s,nz=dx*s+dz*c;const d=spawnAt(b,nx,nz,big,ref);if(d)return [nx,nz,d];}
+  return [dx,dz,d0];}
 function completeItem(b,it){const tm=teams[b.team];
   if(it.kind==='unit'){const tx=b.rally?b.rally.x:b.pos.x*.6,tz=b.rally?b.rally.z:b.pos.z*.6;let dx=tx-b.pos.x,dz=tz-b.pos.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+    let sd;[dx,dz,sd]=spawnDir(b,dx,dz,(it.mem||[it.key]).some(k=>TYPES[k]&&TYPES[k].big));
     const nb=it.mem?it.mem.length:TYPES[it.key].pair||1;if(b.team===ME)sndMine('ready');
     for(let ib=0;ib<nb;ib++){const off=it.mem||nb>2?(ib-(nb-1)/2)*.9:nb>1?(ib?.6:-.6):0; /* squadre da 3 (Ashigaru) in fila come il trio; coppie come prima */
-    const u=spawnUnit(it.mem?it.mem[ib]:it.key,b.team,b.pos.x+dx*(b.r+1)-dz*off,b.pos.z+dz*(b.r+1)+dx*off);if(u.T.hero&&typeof HSTAT!=='undefined'&&HSTAT[b.team])HSTAT[b.team].n++;
+    const u=spawnUnit(it.mem?it.mem[ib]:it.key,b.team,b.pos.x+dx*sd-dz*off,b.pos.z+dz*sd+dx*off);if(u.T.hero&&typeof HSTAT!=='undefined'&&HSTAT[b.team])HSTAT[b.team].n++;
     if(u.T.worker){if(b.rally&&b.rally.node&&!b.rally.node.gone)u.order={kind:'gather',node:b.rally.node};else autoGather(u);}
     else if(u.T.pray){if(!sendPray(u,b))u.order={kind:'move',x:u.pos.x+dx*2.5,z:u.pos.z+dz*2.5};}
     else if(b.rally)u.order={kind:'amove',x:b.rally.x+(GR()-.5)*2,z:b.rally.z+(GR()-.5)*2};
